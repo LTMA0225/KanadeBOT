@@ -1,7 +1,7 @@
-# 音游窝 QQ 机器人（AstrBot 插件）v3.17.0
+# 音游窝 QQ 机器人（AstrBot 插件）v3.18.0
 
 > ⚠️ **使用声明**：本机器人仅供「音游窝」店内群内部使用。
-> 本项目未获得任何其他组织、公司或个人的授权、许可或背书，亦与其不存在任何关联。
+> 除下文「AWMC 开发者团队对本项目的支持」所列内容外，本项目未获得任何其他组织、公司或个人的授权、许可或背书，亦与其不存在任何关联。
 
 > 仓库：KanadeBOT · 群昵称：宵崎奏bot
 >
@@ -31,6 +31,49 @@
 - QQ 协议端：NapCat（OneBot v11，反向 WebSocket，本机回环）
 - 开发语言：Python 3.10+
 - 配套网页端：[MioAoi/dcs-web](https://github.com/MioAoi/dcs-web)（音游窝网站，本机器人对接的业务系统）
+
+## AWMC 开发者团队对本项目的支持
+
+本项目的 AWMC 相关能力（查分、成绩同步、账号体系、用户协议、报表与分析）**并非自制**，
+而是由 AWMC 开发者团队提供整套服务端接口与配套规则，本仓库只负责 OneBot 侧的指令封装、
+身份映射和消息呈现。没有这层支持，`/b50` 之外的所有 AWMC 功能都不存在。
+
+具体支持内容：
+
+**接口与协议**
+- 在 AWMC Bot 侧新增 Kanade 专用 Bridge 路由（`/group-console/xf-bridge/v1/kanade`），
+  复用既有的签名与任务机制，独立密钥 `AWMC_KANADE_BRIDGE_SECRET` 与论坛 secret 分离；
+- 提供 `AWMC_KANADE_BRIDGE_ALLOW_IPS` 出口 IP 白名单，默认不放开任意来源；
+- 提供 `AWMC_KANADE_BRIDGE_AUTO_AGREE` 开关，使首次使用能按默认同意记录协议，不必先手动同意；
+- 机台接口开放 `AWMC_API_MODE=team` 团队模式；
+- 群后台路由挂在 `group.wmc.pub`，与群内自有前台同一套鉴权。
+
+**账号与合规体系**
+- 统一用户协议正文、同意 / 撤回 / 脱敏共享开关等合规流程由 AWMC 侧实现并提供；
+- 按 QQ 身份开通档案、一次性二维码归属校验（`userId` 与 `mai_uid` 必须一致才允许上传）；
+- BBS 自动建号走 AWMC 的 `AWMC_XF_API_KEY`，用 `QQ@qq.com` 查找或创建，失败不阻断主流程。
+
+**业务能力**
+- AWMCNET、水鱼、落雪三路的成绩同步与授权状态（`dfbind` / `lxbind`）全部由 AWMC 承担；
+- `/b50` 出图、数据源偏好、BREAK 计费与每日首次免费额度，均沿用 AWMC 现有规则；
+- `/签到`、`/日报` 等报表、`/底力分析`、`/弱项处方`、`/b50风险预警`、`/含金量`、`/含水量`、
+  `/我有多菜` 的分析图与计费，全部由 AWMC 侧生成，本仓库只转发结果；
+- 任务队列、渠道同步状态（`/查进度`）与冷却配额同样由服务端统一管控。
+
+**联调与运维**
+- 提供 Bridge 端测试用例：`test_xf_bridge_api`、`test_kanade_bridge`、`test_account_machine_flow`、
+  `test_one_time_upload_single_call`、`test_upload_fresh_qrcode` 等；
+- 配合完成现网配置核对（见 `docs/AWMC接入说明.md` 记录的时间点与生产 HEAD），
+  排查回环隧道、HTTP 明文、域名直连等接入分支；
+- 上线顺序、密钥生成、重启窗口与验证步骤由双方共同确认后再动生产。
+
+**边界说明**
+- AWMC 提供的是服务端接口、账号体系与业务规则，不包含本插件的 OneBot 代码；
+- 会馆自身业务（`/j`、`/jg`、`/bd`、`@bot 离店`、包场、进离店播报）仍由本仓库独立实现，
+  与 AWMC 无关；
+- 计费、额度、协议文案的最终解释权在 AWMC 侧，本仓库只如实透传。
+
+在此感谢 AWMC 开发者团队开放接口、配合联调，并在协议与计费口径上给出明确规则。
 
 ## 功能总览
 
@@ -326,15 +369,15 @@ astrbot_plugin_dcs_whosin/
 | `query_quip_enable` | bool | `true` | 查询前的过场台词开关 |
 | `query_quip_lines` | list | `[]` | 自定义过场台词（留空用内置台词池） |
 | `query_quip_delay_ms` | int | `1500` | 台词与查询结果之间的停顿（毫秒，0=不停顿） |
-| `bz_admins` | list | `["3565630243"]` | 可使用 `/bz` 增点的额外 QQ（本群群主自动可用） |
+| `bz_admins` | list | `["<维护者QQ>"]` | 可使用 `/bz` 增点的额外 QQ（本群群主自动可用） |
 | `ltm_enable` | bool | `true` | 长期记忆开关（群聊记录 + 定时蒸馏 + 对话注入） |
 | `ltm_interval_hours` | int | `12` | 长期记忆自动汇总间隔（小时） |
 | `ltm_min_messages` | int | `30` | 至少积累多少条新消息才汇总 |
 | `ltm_chunk_messages` | int | `300` | 分段汇总每段消息数（窗口内全部消息分段处理） |
 | `ltm_max_items` | int | `120` | 长期记忆最多保留条数 |
 | `ltm_inject_max_chars` | int | `3500` | 每次对话注入记忆的最大字符数 |
-| `private_chat_whitelist` | list | `["2380600076"]` | 允许私聊使用机器人功能的 QQ（好友白名单） |
-| `close_friends` | list | `["2380600076"]` | 管理员的亲密好友 QQ（对话中会识别并更亲切） |
+| `private_chat_whitelist` | list | `["<运营者QQ>"]` | 允许私聊使用机器人功能的 QQ（好友白名单） |
+| `close_friends` | list | `["<运营者QQ>"]` | 运营者的亲密好友 QQ（对话中会识别并更亲切，可按需留空） |
 | `player_db_inject` | bool | `true` | 把当前说话者的玩家档案注入对话 |
 | `site_booking_enable` | bool | `true` | 在店一览图显示站点包机/包场预告 |
 | `site_booking_ttl_seconds` | int | `120` | 包场预告缓存秒数 |
@@ -343,10 +386,10 @@ astrbot_plugin_dcs_whosin/
 | `idle_quip_rate` | int | `20` | 待机语录发送概率（%），其余情况静默不发送 |
 | `idle_quip_cooldown_s` | int | `600` | 两条待机语录之间的最短间隔（秒） |
 | `pc_control_enable` | bool | `true` | 电脑控制总开关（仅授权操作员私聊可用） |
-| `pc_admin_qq` | string | `3565630243` | 允许使用电脑控制的 QQ（仅私聊） |
-| `pc_control_group` | string | `1072977398` | 允许全员使用电脑控制的群号（只允许这个群） |
-| `pc_control_group_admin` | string | `1030377150` | 仅限操作员本人使用的群号（此群其他人不可用） |
-| `opencode_exe` | string | `C:\Users\Yoga-Slim-Pro-X\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe` | OpenCode CLI 可执行文件路径 |
+| `pc_admin_qq` | string | `<维护者QQ>` | 允许使用电脑控制的 QQ（仅私聊） |
+| `pc_control_group` | string | `<维护群号>` | 允许全员使用电脑控制的群号（只允许这个群） |
+| `pc_control_group_admin` | string | `<会馆群号>` | 仅限操作员本人使用的群号（此群其他人不可用） |
+| `opencode_exe` | string | `C:\Users\<用户名>\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe` | OpenCode CLI 可执行文件路径 |
 | `opencode_workdir` | string | 空 | OpenCode 默认工作目录（留空使用插件数据目录下的 opencode_workspace） |
 | `opencode_timeout_s` | int | `300` | OpenCode 任务默认超时（秒） |
 | `image_cleanup_enable` | bool | `true` | 自动清理旧图片缓存（QQ 原图 + AstrBot 临时图片） |
@@ -355,14 +398,14 @@ astrbot_plugin_dcs_whosin/
 | `image_cleanup_qq` | bool | `true` | 清理 QQ/NapCat 的旧原图缓存（Ori） |
 | `image_cleanup_astrbot_temp` | bool | `true` | 清理 AstrBot 临时图片文件 |
 | `aquiz_enable` | bool | `false` | 夜间谱面问答任务：向指定群的 aquadx bot 询问曲目别名与谱面信息（只在目标群发送） |
-| `aquiz_group` | string | `1129978061` | 谱面问答目标群号 |
+| `aquiz_group` | string | `<目标群号>` | 谱面问答目标群号 |
 | `aquiz_start` | string | `23:10` | 夜间任务开始时间（HH:MM） |
 | `aquiz_end` | string | `06:30` | 夜间任务结束时间（HH:MM） |
 | `aquiz_interval_s` | int | `90` | 两次提问之间的最小间隔（秒） |
 | `aquiz_reply_wait_s` | int | `40` | 等待 aquadx 回复的秒数 |
 | `aquiz_max` | int | `30` | 本次任务最多提问数量 |
-| `main_admin_qq` | string | `3565630243` | 唯一管理员/老板的 QQ（每次对话都会作为权威事实注入，避免认错人） |
-| `ops_admin_qqs` | list | `["3565630243"]` | 管理员/维护者 QQ（不是店主；店主=群主，自动识别） |
+| `main_admin_qq` | string | `<店主QQ>` | 唯一管理员/老板的 QQ（每次对话都会作为权威事实注入，避免认错人；留空则自动识别群主） |
+| `ops_admin_qqs` | list | `["<维护者QQ>"]` | 管理员/维护者 QQ（不是店主；店主=群主，自动识别） |
 | `maidx_cert` | string | 空 | maidx 机台管理证书文件（.p12）的绝对路径 |
 | `maidx_cert_password` | string | 空 | maidx 证书的安装密码（下载页上给的那个） |
 | `dx_enable` | bool | `false` | /dx玩家 机台信息查询总开关 |
@@ -429,9 +472,10 @@ astrbot_plugin_dcs_whosin/
 | **v3.15.0** | **读图修复：适配器优先使用 NapCat 本地图片文件，解决 QQ 图片链接过期导致读图空白** |
 | **v3.15.1** | **图片缓存自动清理：默认保留 7 天、每天 4:00 清理 QQ 原图与 AstrBot 临时图片，支持 `/imgclean now`** |
 | **v3.16.0** | **电脑控制：授权操作员私聊可用本机 shell/Python 与 OpenCode 桥接；执行日志审计** |
-| **v3.16.1** | **电脑控制扩展到指定群 1072977398（全员可用），其他群/私聊仍禁止** |
-| **v3.16.2** | **会馆群 1030377150 仅操作员本人可用电脑控制；该群其他人调用一律拒绝** |
+| **v3.16.1** | **电脑控制扩展到指定维护群（该群全员可用），其他群/私聊仍禁止** |
+| **v3.16.2** | **会馆群收敛为仅操作员本人可用电脑控制；该群其他人调用一律拒绝** |
 | **v3.17.0** | **本地化收口：`/b50` 查分图、`/dx玩家` 机台查询、v.wmc.pub 谱面社区评分全部改由本机渲染与直连；README 全篇改为本机部署口径；删掉 Windows 一键脚本 / watchdog / 打包辅助，`deploy/` 只留可选容器与 Linux 脚本** |
+| **v3.18.0** | **接入 AWMC 查分与成绩同步（OneBot）：专用 Bridge 客户端、按 QQ 查分/更新/传分、回环 SSH 隧道；首次使用自动建 BBS 账号并展示用户协议；新增签到、报表与分析指令；README 补充 AWMC 支持说明并脱敏 QQ / 群号** |
 
 ## 常见问题
 
@@ -461,6 +505,7 @@ astrbot_plugin_dcs_whosin/
 ## 灵感与素材来源
 
 - 业务数据与视觉资产来自音游窝网页端 [MioAoi/dcs-web](https://github.com/MioAoi/dcs-web)；
+- AWMC 查分与成绩同步的服务端接口、账号体系与业务规则由 AWMC 开发者团队提供（见上文「AWMC 开发者团队对本项目的支持」）；
 - 字体：站酷快乐体（ZCOOL KuaiLe），SIL Open Font License 1.1，见 `assets/fonts/OFL.txt`；
 - 插件开发遵循 [AstrBot 官方插件开发文档](https://docs.astrbot.app/dev/star/plugin-new.html)，
   Skill 采用 [Anthropic Skills](https://code.claude.com/docs/zh-CN/skills) 规范。
