@@ -1,0 +1,9 @@
+name: astrbot_plugin_kanade_jp_tts
+display_name: 小奏日语语音与中日双语回复
+desc: 配合本机 D:\AstrBot_TTS 低显存常驻 GPT-SoVITS 服务，让小奏日常聊天先发出自然日语语音，紧接着发送「日文原文 + 中文翻译」文字消息；长攻略/链接自动跳过语音直接发文字；支持 /语音开、/语音关、/语音状态 随时切换。
+short_desc: 小奏日语语音 + 日文原文与中文翻译自动双发插件
+version: v1.0.0
+author: Kanade Local TTS
+support_platforms:
+  - aiocqhttp
+astrbot_version: ">=4.13"

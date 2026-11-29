@@ -27,7 +27,7 @@ from astrbot.api.star import Context, Star, StarTools
 from astrbot.core.message.message_event_result import MessageChain
 
 try:
-    from . import dcs_awmc
+    from . import dcs_awmc, dcs_lxns
     from .dcs_attend import (
         call_force_leave,
         fetch_latest_charge_fen,
@@ -85,6 +85,7 @@ except ImportError:
     if _plugin_dir not in sys.path:
         sys.path.insert(0, _plugin_dir)
     import dcs_awmc
+    import dcs_lxns
     from dcs_attend import (
         call_force_leave,
         fetch_latest_charge_fen,
@@ -189,6 +190,45 @@ def _detect_adapter_patch() -> bool | None:
         return None
     return any(marker in source for marker in ADAPTER_PATCH_MARKERS)
 
+
+async def _vchart_views(api_key: str = "") -> dict:
+    """从 v.wmc.pub 取所有谱面的浏览量，返回 {songId: 最高浏览量}。失败返回空。"""
+    headers = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    views: dict[str, int] = {}
+    import aiohttp
+
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25), headers=headers) as session:
+            for page in range(1, 13):
+                url = f"https://v.wmc.pub/api/v1/charts?limit=50&page={page}&sort=views"
+                async with session.get(url) as resp:
+                    if resp.status != 200:
+                        break
+                    data = await resp.json(content_type=None)
+                items = data.get("items") if isinstance(data, dict) else None
+                if not items:
+                    break
+                low = False
+                for it in items:
+                    try:
+                        song_id = str(int(it.get("songId")))
+                        v = int(it.get("views") or 0)
+                    except (TypeError, ValueError):
+                        continue
+                    key = song_id
+                    if v > views.get(key, 0):
+                        views[key] = v
+                    if v < 5:
+                        low = True
+                if low:
+                    break
+    except Exception:
+        return views
+    return views
+
+
 class DcsWhosinPlugin(Star):
 
     def __init__(self, context: Context, config: AstrBotConfig):
@@ -208,6 +248,7 @@ class DcsWhosinPlugin(Star):
         self._seen_groups: set[str] = set()
         self._presence: dict[str, dict] = {}
         self._presence_ready = False
+        self._presence_fail_streak = 0
         self._flap: dict[str, tuple[str, float]] = {}
         self._presence_pending: dict[str, dict] = {}
         self._site_bookings: list[dict] = []
@@ -570,9 +611,11 @@ class DcsWhosinPlugin(Star):
             return False
         sender = str(event.get_sender_id() or "").strip()
         if private:
-            return sender == "3565630243"
+            admin_qq = str(self.config.get("pc_admin_qq", "") or "").strip()
+            return bool(admin_qq and sender == admin_qq)
         group = str(event.get_group_id() or "").strip()
-        return group == "1072977398"
+        allowed_group = str(self.config.get("pc_control_group", "") or "").strip()
+        return bool(allowed_group and group == allowed_group)
 
     @filter.regex(r"^/?dx玩家")
     async def dx_players(self, event: AstrMessageEvent):
@@ -1320,10 +1363,10 @@ class DcsWhosinPlugin(Star):
             except Exception as exc:
                 self._group_roles_loaded = True
                 logger.warning(f"[dcs_whosin] 群角色同步失败：{exc!r}")
-        qq = str(self.config.get("main_admin_qq", "3565630243") or "").strip()
+        qq = str(self.config.get("main_admin_qq", "") or "").strip()
         if not qq.isdigit():
             return
-        ops = _as_list(self.config.get("ops_admin_qqs", ["3565630243"]))
+        ops = _as_list(self.config.get("ops_admin_qqs", []))
         if sender == qq:
             role = "是店主/群主本人"
         elif sender in ops:
@@ -1740,7 +1783,7 @@ class DcsWhosinPlugin(Star):
             return "群聊记录搜索失败。"
 
     def _aquiz_target_group(self) -> str:
-        return str(self.config.get("aquiz_group", "1129978061") or "").strip()
+        return str(self.config.get("aquiz_group", "") or "").strip()
 
     def _aquiz_state_file(self) -> Path:
         return self.plugin_data_dir / "aquiz_state.json"
@@ -1836,7 +1879,8 @@ class DcsWhosinPlugin(Star):
                 self_id = str(event.get_self_id() or "")
             except Exception:
                 self_id = ""
-            if sender and sender not in (self_id, "3565630243") and len(text) <= 500:
+            admin_qq = str(self.config.get("pc_admin_qq", "") or "").strip()
+            if sender and sender not in (self_id, admin_qq) and len(text) <= 500:
                 bucket = "replies_guess"
         if bucket:
             items = pending.get(bucket)
@@ -1863,29 +1907,11 @@ class DcsWhosinPlugin(Star):
             pass
 
     async def _aquiz_fetch_titles(self) -> list[dict]:
-        import aiohttp
-
-        data = None
-        try:
-            cache = self.plugin_data_dir / "chart_data_maimai.json"
-            if cache.exists():
-                data = json.loads(cache.read_text(encoding="utf-8"))
-        except Exception:
-            data = None
-        if not isinstance(data, list) or not data:
-            url = "https://www.diving-fish.com/api/maimaidxprober/music_data"
-            try:
-                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25)) as sess:
-                    async with sess.get(url, headers={"User-Agent": "Mozilla/5.0"}) as resp:
-                        data = await resp.json()
-            except Exception as exc:
-                logger.warning(f"[dcs_whosin] 谱面问答：曲库获取失败 {exc!r}")
-                return []
+        """随机问答用的曲名池：走落雪曲库缓存，热度按 v.wmc.pub 浏览量排序。"""
+        data = await self._load_chart_data("maimai")
         out = []
         seen = set()
-        for item in data if isinstance(data, list) else []:
-            if not isinstance(item, dict):
-                continue
+        for item in data or []:
             title = str(item.get("title") or "").strip()
             if not title or title in seen or len(title) > 40:
                 continue
@@ -1893,14 +1919,14 @@ class DcsWhosinPlugin(Star):
                 continue
             seen.add(title)
             levels = item.get("level") or []
-            dss = item.get("ds") or []
+            ds = item.get("ds") or []
             out.append(
                 {
                     "id": str(item.get("id") or ""),
                     "title": title,
                     "type": str(item.get("type") or ""),
                     "level": str(levels[-1]) if levels else "",
-                    "ds": dss[-1] if dss else None,
+                    "ds": ds[-1] if ds else None,
                 }
             )
         out = await self._aquiz_rank_titles(out)
@@ -1917,8 +1943,7 @@ class DcsWhosinPlugin(Star):
         return out
 
     async def _aquiz_rank_titles(self, items: list[dict]) -> list[dict]:
-        import aiohttp
-
+        """按 v.wmc.pub 浏览量给曲名排序（拿不到就按曲名）。"""
         stats = None
         path = self.plugin_data_dir / "aquiz_chart_stats.json"
         try:
@@ -1927,31 +1952,14 @@ class DcsWhosinPlugin(Star):
         except Exception:
             stats = None
         if not isinstance(stats, dict):
+            won = await _vchart_views(str(self.config.get("vchart_api_key", "") or ""))
+            stats = won or {}
             try:
-                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as sess:
-                    async with sess.get(
-                        "https://www.diving-fish.com/api/maimaidxprober/chart_stats",
-                        headers={"User-Agent": "Mozilla/5.0"},
-                    ) as resp:
-                        stats = await resp.json()
                 path.write_text(json.dumps(stats, ensure_ascii=False), encoding="utf-8")
-            except Exception as exc:
-                logger.warning(f"[dcs_whosin] 谱面问答：热度统计获取失败 {exc!r}")
-                stats = {}
-        charts = stats.get("charts") if isinstance(stats, dict) else {}
-        scores = {}
-        for sid, rows in (charts or {}).items():
-            total = 0.0
-            if isinstance(rows, list):
-                for row in rows:
-                    try:
-                        total += float(row.get("cnt") or 0)
-                    except Exception:
-                        pass
-            scores[str(sid)] = total
-        def key(it):
-            return (-scores.get(str(it.get("id") or ""), 0), str(it.get("title") or ""))
-        return sorted(items, key=key)
+            except Exception:
+                pass
+        scores = {str(k): float(v) for k, v in (stats or {}).items()}
+        return sorted(items, key=lambda it: (-scores.get(str(it.get("id") or ""), 0), str(it.get("title") or "")))
 
     async def _aquiz_find_aquadx(self, bot, group: int) -> str:
         try:
@@ -2076,7 +2084,7 @@ class DcsWhosinPlugin(Star):
                 ok += 1
             lines.append(f"## {i}. {r.get('title')}（{r.get('type') or '?'}）")
             ds = r.get("ds")
-            lines.append(f"- 水鱼参考：{r.get('level') or '?'} / 定数 {ds if ds is not None else '?'}")
+            lines.append(f"- 落雪参考：{r.get('level') or '?'} / 定数 {ds if ds is not None else '?'}")
             if replies:
                 for rep in replies[:2]:
                     lines.append(f"- aquadx：{str(rep.get('text') or '')[:2000]}")
@@ -2421,18 +2429,18 @@ class DcsWhosinPlugin(Star):
             private = bool(event.is_private_chat())
         except Exception:
             return False
-        admin_qq = str(self.config.get("pc_admin_qq", "3565630243") or "3565630243").strip()
+        admin_qq = str(self.config.get("pc_admin_qq", "") or "").strip()
         sender = str(event.get_sender_id() or "").strip()
         if private:
-            return sender == admin_qq
+            return bool(admin_qq and sender == admin_qq)
         group = str(event.get_group_id() or "").strip()
         if not group:
             return False
-        allowed_group = str(self.config.get("pc_control_group", "1072977398") or "1072977398").strip()
-        if group == allowed_group:
+        allowed_group = str(self.config.get("pc_control_group", "") or "").strip()
+        if allowed_group and group == allowed_group:
             return True
-        owner_group = str(self.config.get("pc_control_group_admin", "1030377150") or "1030377150").strip()
-        return group == owner_group and sender == admin_qq
+        owner_group = str(self.config.get("pc_control_group_admin", "") or "").strip()
+        return bool(owner_group and admin_qq and group == owner_group and sender == admin_qq)
 
     @llm_tool(name="opencode_task")
     async def opencode_task(self, event: AstrMessageEvent, task: str, workdir: str = ""):
@@ -2511,31 +2519,34 @@ class DcsWhosinPlugin(Star):
         return f"OpenCode 完成（退出码 {code}，用时 {elapsed:.0f}s）：\n{result}"
 
     async def _load_chart_data(self, game: str):
-        cache = self.plugin_data_dir / f"chart_data_{game}.json"
+        cache = self.plugin_data_dir / f"chart_data_{game}_lxns.json"
         try:
             if cache.exists() and time.time() - cache.stat().st_mtime < 86400:
-                return json.loads(cache.read_text(encoding="utf-8"))
+                cached = json.loads(cache.read_text(encoding="utf-8"))
+                if isinstance(cached, list) and cached:
+                    return cached
         except Exception:
             pass
-        probe = "maimaidxprober" if game == "maimai" else "chunithmprober"
-        url = f"https://www.diving-fish.com/api/{probe}/music_data"
-        import aiohttp
-
         try:
-            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=45)) as session:
-                async with session.get(url, headers={"User-Agent": "Mozilla/5.0"}) as resp:
-                    if resp.status != 200:
-                        return None
-                    data = await resp.json()
-        except Exception:
+            data = await dcs_lxns.build_chart_library(game)
+        except dcs_lxns.LxnsError as exc:
+            logger.warning(f"[dcs_whosin] 曲库获取失败：{exc}")
+            try:
+                stale = json.loads(cache.read_text(encoding="utf-8"))
+                if isinstance(stale, list) and stale:
+                    logger.info(f"[dcs_whosin] 使用过期曲库缓存：{game} {len(stale)} 首")
+                    return stale
+            except Exception:
+                pass
             return None
-        if not isinstance(data, list) or not data:
+        if not data:
             return None
         try:
             self.plugin_data_dir.mkdir(parents=True, exist_ok=True)
             cache.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         except Exception:
             pass
+        logger.info(f"[dcs_whosin] 落雪曲库已更新：{game} {len(data)} 首")
         return data
 
     @llm_tool(name="rhythm_lookup")
@@ -2581,7 +2592,7 @@ class DcsWhosinPlugin(Star):
     async def chart_lookup(self, event: AstrMessageEvent, keyword: str, game: str = "maimai"):
         '''查询音游谱面信息（难度、定数、物量、谱师）。
 
-        数据来自水鱼查分器曲库，覆盖 maimai/舞萌DX 与 CHUNITHM/中二节奏；maimai 会再从 v.wmc.pub 补社区评分与标签。
+        数据来自落雪查分器（lxns）曲库，覆盖 maimai/舞萌DX 与 CHUNITHM/中二节奏；maimai 会再从 v.wmc.pub 补社区评分与标签。
 
         Args:
             keyword(string): 曲名（可部分匹配）
@@ -2600,7 +2611,7 @@ class DcsWhosinPlugin(Star):
             if not items:
                 return "谱面查询暂时不可用，请稍后再试。"
             lines = [f"- {i['title']}\n  {i['summary']}\n  {i['url']}" for i in items]
-            return "曲库不可用，按搜索给出的谱面信息：\n" + "\n".join(lines)
+            return "落雪曲库暂时不可用，按搜索给出的谱面信息：\n" + "\n".join(lines)
         kw = keyword.lower()
         hits = []
         for item in data:
@@ -2647,13 +2658,16 @@ class DcsWhosinPlugin(Star):
                 chart = charts[idx] if idx < len(charts) else {}
                 notes = chart.get("notes")
                 if isinstance(notes, list) and len(notes) >= 5:
-                    row += f" | TAP {notes[0]} / HOLD {notes[1]} / SLIDE {notes[2]} / TOUCH {notes[3]} / BREAK {notes[4]}"
+                    keys = ("TAP", "HOLD", "SLIDE", "TOUCH", "BREAK") if game == "maimai" else (
+                        "TAP", "HOLD", "SLIDE", "AIR", "FLICK"
+                    )
+                    row += " | 物量 " + " / ".join(f"{k} {v}" for k, v in zip(keys, notes))
                 if chart.get("charter"):
                     row += f" | 谱师：{chart.get('charter')}"
                 if row.strip():
                     rows.append(row)
             out.append("\n".join(head + rows))
-        text = "谱面信息（数据来自水鱼查分器曲库）：\n\n" + "\n\n".join(out)
+        text = "谱面信息（数据来自落雪查分器曲库）：\n\n" + "\n\n".join(out)
         if game == "maimai":
             extra = await self._vchart_extra(hits[:3])
             if extra:
@@ -3212,7 +3226,7 @@ class DcsWhosinPlugin(Star):
         qq = str(event.get_sender_id() or "").strip()
         if not qq.isdigit():
             return False
-        if qq in _as_list(self.config.get("bz_admins", ["3565630243"])):
+        if qq in _as_list(self.config.get("bz_admins", [])):
             return True
         bot = getattr(event, "bot", None)
         group_id = str(event.get_group_id() or "").strip()
@@ -3403,8 +3417,14 @@ class DcsWhosinPlugin(Star):
     async def _presence_tick(self, interval: int) -> None:
         users, err = await self._fetch_present_users()
         if users is None:
-            logger.warning(f"[dcs_whosin] 进离店检查失败：{err.get('error')} {err.get('message') or ''}")
+            self._presence_fail_streak += 1
+            if self._presence_fail_streak == 1 or self._presence_fail_streak % 20 == 0:
+                extra = f"（已连续失败 {self._presence_fail_streak} 次，期间省略重复日志）" if self._presence_fail_streak > 1 else ""
+                logger.warning(f"[dcs_whosin] 进离店检查失败：{err.get('error')} {err.get('message') or ''}{extra}")
             return
+        if self._presence_fail_streak > 0:
+            logger.info(f"[dcs_whosin] 进离店检查已恢复正常（此前连续失败 {self._presence_fail_streak} 次）")
+            self._presence_fail_streak = 0
         now_ms = int(time.time() * 1000)
         current = {item["key"]: dict(item, last_seen_ms=now_ms) for item in users}
 

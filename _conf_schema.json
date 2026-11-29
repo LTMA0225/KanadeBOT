@@ -166,7 +166,7 @@
     "description": "进/离店播报目标会话（格式：平台ID:GroupMessage:群号）",
     "type": "list",
     "default": [],
-    "hint": "示例：[\"napcat:GroupMessage:1030377150\"]；留空 = 自动发到 allowed_groups 配置的群"
+    "hint": "示例：[\"napcat:GroupMessage:200000001\"]；留空 = 自动发到 allowed_groups 配置的群"
   },
   "presence_state_ttl_minutes": {
     "description": "重启后的快照保鲜时间（分钟）",
@@ -295,22 +295,22 @@
   "pc_admin_qq": {
     "description": "允许使用电脑控制的 QQ（仅私聊）",
     "type": "string",
-    "default": "3565630243"
+    "default": ""
   },
   "pc_control_group": {
     "description": "允许全员使用电脑控制的群号（只允许这个群）",
     "type": "string",
-    "default": "1072977398"
+    "default": ""
   },
   "pc_control_group_admin": {
     "description": "仅限操作员本人使用的群号（此群其他人不可用）",
     "type": "string",
-    "default": "1030377150"
+    "default": ""
   },
   "opencode_exe": {
     "description": "OpenCode CLI 可执行文件路径",
     "type": "string",
-    "default": "C:\\Users\\Yoga-Slim-Pro-X\\AppData\\Roaming\\npm\\node_modules\\opencode-ai\\bin\\opencode.exe"
+    "default": ""
   },
   "opencode_workdir": {
     "description": "OpenCode 默认工作目录（留空使用插件数据目录下的 opencode_workspace）",
@@ -355,7 +355,7 @@
   "aquiz_group": {
     "description": "谱面问答目标群号",
     "type": "string",
-    "default": "1129978061"
+    "default": ""
   },
   "aquiz_start": {
     "description": "夜间任务开始时间（HH:MM）",
@@ -385,14 +385,12 @@
   "bz_admins": {
     "description": "可使用 /bz 增点的额外 QQ（本群群主自动可用）",
     "type": "list",
-    "default": [
-      "3565630243"
-    ]
+    "default": []
   },
   "main_admin_qq": {
     "description": "唯一管理员/老板的 QQ（每次对话都会作为权威事实注入，避免认错人）",
     "type": "string",
-    "default": "3565630243"
+    "default": ""
   },
   "ltm_enable": {
     "description": "长期记忆：记录群聊并定时蒸馏成长期记忆，每次对话注入",
@@ -427,16 +425,12 @@
   "private_chat_whitelist": {
     "description": "允许私聊使用机器人功能的 QQ（好友/白名单）",
     "type": "list",
-    "default": [
-      "2380600076"
-    ]
+    "default": []
   },
   "close_friends": {
     "description": "管理员的亲密好友 QQ（对话中会识别并更亲切）",
     "type": "list",
-    "default": [
-      "2380600076"
-    ]
+    "default": []
   },
   "player_db_inject": {
     "description": "把当前说话者的玩家档案注入对话（让回应更了解对方）",
@@ -446,9 +440,7 @@
   "ops_admin_qqs": {
     "description": "管理员/维护者 QQ（不是店主；店主=群主，自动识别）",
     "type": "list",
-    "default": [
-      "3565630243"
-    ]
+    "default": []
   },
   "maidx_cert": {
     "description": "maidx 机台管理证书文件（.p12）的绝对路径",

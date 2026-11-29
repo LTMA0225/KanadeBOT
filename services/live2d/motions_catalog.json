@@ -1,0 +1,192 @@
+{
+  "version": 2,
+  "model": "models/kanade/kanade.model3.json",
+  "background": "bg25.webp",
+  "canvas": {
+    "width": 340,
+    "height": 340,
+    "fps": 14
+  },
+  "motions": [
+    {
+      "id": "smile",
+      "label": "温柔微笑",
+      "aliases": ["微笑", "笑", "温柔笑", "开心笑", "smile"],
+      "motion": "w-kanade-glad01",
+      "facial": "face_smile_01",
+      "duration": 2.2,
+      "keywords_jp": ["ありがとう", "うれしい", "嬉しい", "よかった", "良かった", "いいよ", "うん、", "楽しく", "好き"],
+      "keywords_zh": ["谢谢", "开心", "太好了", "真好", "喜欢", "温柔", "不错", "微笑", "挺好", "棒"]
+    },
+    {
+      "id": "happy",
+      "label": "喜悦开心",
+      "aliases": ["开心", "高兴", "喜悦", "乐", "happy"],
+      "motion": "w-cute-glad01",
+      "facial": "face_smile_05",
+      "duration": 2.2,
+      "keywords_jp": ["やった", "すごい", "最高", "楽しみ", "わぁ", "幸せ", "おいしい", "美味しい"],
+      "keywords_zh": ["太棒了", "恭喜", "厉害", "好耶", "好吃", "美味", "期待", "真开心", "超赞"]
+    },
+    {
+      "id": "sparkle",
+      "label": "眼前一亮",
+      "aliases": ["星星眼", "亮晶晶", "灵感", "期待", "sparkle"],
+      "motion": "w-normal-forward01",
+      "facial": "face_sparkling_01",
+      "duration": 2.2,
+      "keywords_jp": ["メロディ", "曲", "作曲", "音", "ヘッドホン", "素敵", "きれい", "綺麗", "閃いた"],
+      "keywords_zh": ["作曲", "旋律", "音乐", "耳机", "灵感", "好听", "闪亮", "神曲", "星星眼"]
+    },
+    {
+      "id": "nod",
+      "label": "轻轻点头",
+      "aliases": ["点头", "嗯", "好的", "同意", "nod"],
+      "motion": "w-kanade-nod01",
+      "facial": "face_normal_01",
+      "duration": 2.0,
+      "keywords_jp": ["うん", "わかった", "分かった", "そうだよ", "そうだね", "了解", "はい", "もちろん"],
+      "keywords_zh": ["嗯", "好呀", "好的", "明白", "了解", "知道了", "没问题", "确实", "对的"]
+    },
+    {
+      "id": "nod_gentle",
+      "label": "柔和点头",
+      "aliases": ["轻点头", "温柔点头", "认同", "nod_gentle"],
+      "motion": "w-kanade-nod02",
+      "facial": "face_smile_02",
+      "duration": 2.1,
+      "keywords_jp": ["大丈夫", "平気", "任せて", "一緒に", "聞かせて", "そうしよう"],
+      "keywords_zh": ["没关系", "放心", "一起", "我听着", "陪你", "慢慢来", "可以哦"]
+    },
+    {
+      "id": "tilt",
+      "label": "歪头疑惑",
+      "aliases": ["歪头", "疑惑", "问号", "好奇", "tilt"],
+      "motion": "w-kanade-tilthead01",
+      "facial": "face_baffling_01",
+      "duration": 2.2,
+      "keywords_jp": ["どうしたの", "何", "なに", "かな", "だろう", "あれ", "不思議", "？"],
+      "keywords_zh": ["怎么了", "什么", "为什么", "奇怪", "疑惑", "歪头", "诶", "吗？", "呢？"]
+    },
+    {
+      "id": "think",
+      "label": "认真思考",
+      "aliases": ["思考", "想想", "认真", "思索", "think"],
+      "motion": "w-adult-think01",
+      "facial": "face_serious_01",
+      "duration": 2.2,
+      "keywords_jp": ["うーん", "考えて", "確か", "たぶん", "多分", "調べて", "なるほど", "少し待って"],
+      "keywords_zh": ["嗯…", "想想", "思考", "查了一下", "分析", "可能", "大概", "我想想", "认真"]
+    },
+    {
+      "id": "shy",
+      "label": "害羞脸红",
+      "aliases": ["害羞", "脸红", "贴贴", "抱抱", "摸头", "shy"],
+      "motion": "w-normal-blushed01",
+      "facial": "face_shy_01",
+      "duration": 2.2,
+      "keywords_jp": ["恥ずかし", "てれ", "照れ", "えっと", "あの…", "かわいい", "可愛い", "ぎゅ", "抱", "褒め"],
+      "keywords_zh": ["害羞", "脸红", "抱抱", "贴贴", "摸摸头", "可爱", "夸", "不好意思", "呜", "亲"]
+    },
+    {
+      "id": "lookaway",
+      "label": "移开视线",
+      "aliases": ["移开视线", "躲闪", "扭捏", "小声", "lookaway"],
+      "motion": "w-kanade-lookaway01",
+      "facial": "face_shy_02",
+      "duration": 2.2,
+      "keywords_jp": ["秘密", "言えない", "そんなこと", "別に", "ちょっと…", "見ないで"],
+      "keywords_zh": ["秘密", "别问", "别看", "那个…", "其实", "没什么", "偷偷", "躲"]
+    },
+    {
+      "id": "wave",
+      "label": "挥手问候",
+      "aliases": ["挥手", "打招呼", "早安", "你好", "拜拜", "wave"],
+      "motion": "w-normal-greeting01",
+      "facial": "face_smile_03",
+      "duration": 2.2,
+      "keywords_jp": ["おはよう", "こんにちは", "こんばんは", "またね", "バイバイ", "おかえり", "いってらっしゃい", "ようこそ", "手を振"],
+      "keywords_zh": ["早安", "早上好", "中午好", "晚上好", "你好", "欢迎", "回来啦", "拜拜", "回见", "打招呼", "挥手", "挥挥手", "招手"]
+    },
+    {
+      "id": "sleepy",
+      "label": "困倦想睡",
+      "aliases": ["困", "困倦", "晚安", "睡觉", "熬夜", "sleepy"],
+      "motion": "w-cute-sleep01",
+      "facial": "face_sleepy_01",
+      "duration": 2.3,
+      "keywords_jp": ["眠い", "おやすみ", "寝", "ふぁ", "うとうと", "夜更かし", "徹夜"],
+      "keywords_zh": ["晚安", "好困", "困了", "睡觉", "熬夜", "通宵", "睁不开眼", "打盹", "早点睡"]
+    },
+    {
+      "id": "tired",
+      "label": "轻叹关心",
+      "aliases": ["疲惫", "累", "叹气", "别硬撑", "休息", "tired"],
+      "motion": "w-normal-sigh01",
+      "facial": "face_tired_01",
+      "duration": 2.2,
+      "keywords_jp": ["無理しないで", "休んで", "疲れ", "大変", "休も", "頑張りすぎ", "しんどい"],
+      "keywords_zh": ["辛苦了", "别勉强", "别硬撑", "休息", "累了", "好累", "歇会儿", "保重", "吃饭"]
+    },
+    {
+      "id": "sad",
+      "label": "心疼难过",
+      "aliases": ["难过", "心疼", "安慰", "伤心", "sad"],
+      "motion": "w-kanade-sad01",
+      "facial": "face_sad_01",
+      "duration": 2.2,
+      "keywords_jp": ["ごめん", "ごめんなさい", "悲しい", "辛い", "つらい", "寂しい", "大丈夫？", "泣"],
+      "keywords_zh": ["对不起", "抱歉", "难过", "委屈", "心疼", "难受", "哭", "安慰", "抱一下", "摸摸"]
+    },
+    {
+      "id": "lookdown",
+      "label": "低头沉默",
+      "aliases": ["低头", "失落", "沉默", "emo", "lookdown"],
+      "motion": "w-kanade-lookdown01",
+      "facial": "face_sad_03",
+      "duration": 2.2,
+      "keywords_jp": ["そうか…", "残念", "うまくいかない", "落ち込", "だめかも", "静か"],
+      "keywords_zh": ["遗憾", "低落", "失落", "叹气", "失败", "没关系吧", "可惜", "沉默"]
+    },
+    {
+      "id": "shake",
+      "label": "轻轻摇头",
+      "aliases": ["摇头", "不要", "不行", "婉拒", "shake"],
+      "motion": "w-kanade-shakehead01",
+      "facial": "face_trouble_01",
+      "duration": 2.2,
+      "keywords_jp": ["いや", "だめ", "ダメ", "違う", "ちがう", "無理", "できない", "遠慮", "やめて"],
+      "keywords_zh": ["不行", "不要", "不是", "拒绝", "算了", "不可以", "摇头", "做不到", "别这样"]
+    },
+    {
+      "id": "surprise",
+      "label": "微微惊讶",
+      "aliases": ["惊讶", "吓一跳", "震惊", "诶", "surprise"],
+      "motion": "w-normal-purpose01",
+      "facial": "face_surprise_01",
+      "duration": 2.0,
+      "keywords_jp": ["えっ", "ええっ", "びっくり", "本当", "ほんと", "まさか", "うそ", "わっ"],
+      "keywords_zh": ["诶？！", "真的吗", "居然", "竟然", "吓一跳", "惊讶", "震惊", "不会吧", "哇"]
+    },
+    {
+      "id": "angry",
+      "label": "轻轻鼓腮",
+      "aliases": ["生气", "鼓腮", "不满", "哼", "督促", "angry"],
+      "motion": "w-kanade-angry01",
+      "facial": "face_angry_01",
+      "duration": 2.1,
+      "keywords_jp": ["だめだよ", "ちゃんと", "もう…", "怒る", "こら", "約束", "食べなきゃ"],
+      "keywords_zh": ["不行哦", "好好吃饭", "不许熬夜", "哼", "生气", "说了多少次", "快去睡", "真拿你没办法"]
+    },
+    {
+      "id": "relief",
+      "label": "安心松气",
+      "aliases": ["安心", "松一口气", "放心", "治愈", "relief"],
+      "motion": "w-normal-relief01",
+      "facial": "face_closeeye_02",
+      "duration": 2.2,
+      "keywords_jp": ["ほっと", "安心", "よかった…", "落ち着", "穏やか", "ゆっくり"],
+      "keywords_zh": ["放心了", "安心", "松了一口气", "还好", "平静", "治愈", "踏实", "舒心"]
+    }
+  ]
+}

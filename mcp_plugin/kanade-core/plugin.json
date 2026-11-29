@@ -1,0 +1,12 @@
+{
+  "name": "kanade-core",
+  "displayName": "Kanade Core",
+  "version": "2.0.0",
+  "description": "宵崎奏 Bot 中控与交互式 MCP App：统一查看并操控 KanadeCore/AstrBot/NapCat 服务、音游窝店务包场点数、玩家档案、长期记忆、模型源、低显存日语语音与 18 组官方 Live2D 动图。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Kanade Core 控制台总览，检查机器人、语音和 Live2D 状态",
+    "在 Kanade Core 里查询或编辑音游窝玩家档案与长期记忆",
+    "打开 Kanade Core 语音与 Live2D 动作台，测试小奏日语语音并预览动图"
+  ]
+}

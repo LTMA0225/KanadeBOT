@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/logs/
+data/backups/
+data/whosin/
+data/imports/
+.kanade/

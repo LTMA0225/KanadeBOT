@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanade Core · console</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="app-body">
+  <div class="scanline" aria-hidden="true"></div>
+  <div class="boot" id="boot">
+    <pre class="boot-logo">  ██╗  ██╗
+  ██║ ██╔╝
+  █████╔╝
+  ██╔═██╗
+  ██║  ██╗
+  ╚═╝  ╚═╝</pre>
+    <div class="boot-text">booting <b>kanade core</b><span class="blink">_</span></div>
+    <div class="boot-bar"><span></span></div>
+  </div>
+
+  <div class="term-window">
+    <div class="term-bar">
+      <span class="term-dots"><i></i><i></i><i></i></span>
+      <span class="term-title">KANADE CORE // CONVERGING SOLUTION CONSOLE</span>
+      <span class="term-meta">SYNC_LOCK=1.00 · 127.0.0.1</span>
+    </div>
+
+    <div class="app-shell" id="appShell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#/overview">
+          <span class="brand-mark">❯</span>
+          <span class="brand-copy">
+            <strong>kanade core</strong>
+            <span>宵崎奏 · 音游窝</span>
+          </span>
+        </a>
+        <div class="nav-label">commands</div>
+        <nav class="nav" id="nav"></nav>
+        <div class="sidebar-card">
+          <div class="sidebar-card-top">
+            <span class="pulse-dot" id="sideDot"></span>
+            <span>runtime</span>
+          </div>
+          <div class="sidebar-card-body">
+            <div class="mini-row"><span>onebot</span><b id="sideOnebot">offline</b></div>
+            <div class="mini-row"><span>model</span><b id="sideProvider">—</b></div>
+            <div class="mini-row"><span>uptime</span><b id="sideUptime">—</b></div>
+            <button class="mini-reload" id="reloadOnebot">reload onebot</button>
+          </div>
+        </div>
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <div class="avatar">K</div>
+            <div><strong id="sideUser">admin</strong><span>operator</span></div>
+          </div>
+          <button class="icon-btn" id="logoutBtn" title="退出登录" aria-label="退出登录"></button>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn mobile-menu" id="menuBtn" aria-label="菜单"></button>
+          <div class="title-wrap">
+            <h1 id="pageTitle">overview</h1>
+            <p id="pageDesc"># runtime and metrics</p>
+          </div>
+          <div class="top-actions">
+            <div class="status-pill" id="topStatus"><span class="dot"></span><span>connecting</span></div>
+            <button class="icon-btn" id="themeBtn" title="切换主题" aria-label="切换主题"></button>
+            <button class="icon-btn" id="refreshBtn" title="刷新" aria-label="刷新"></button>
+          </div>
+        </header>
+        <div class="content-row">
+          <main id="view" class="view"></main>
+          <aside class="inspector" id="inspector" aria-label="live monitor">
+            <div class="insp-head"><span class="pulse-dot" id="inspDot"></span><span>live monitor</span></div>
+            <div class="insp-block">
+              <div class="insp-label"># connection</div>
+              <div class="insp-line"><span>onebot</span><b id="inspOnebot">—</b></div>
+              <div class="insp-line"><span>model</span><b id="inspModel">—</b></div>
+              <div class="insp-line"><span>uptime</span><b id="inspUptime">—</b></div>
+            </div>
+            <div class="insp-block">
+              <div class="insp-label"># messages · 7d</div>
+              <div class="insp-spark" id="inspSpark"></div>
+            </div>
+            <div class="insp-block">
+              <div class="insp-label"># counters</div>
+              <div class="insp-line"><span>sessions</span><b id="inspSessions">—</b></div>
+              <div class="insp-line"><span>memories</span><b id="inspMemories">—</b></div>
+              <div class="insp-line"><span>players</span><b id="inspPlayers">—</b></div>
+            </div>
+            <div class="insp-block">
+              <div class="insp-label"># recent</div>
+              <div id="inspRecent" class="insp-recent"><span class="muted">waiting…</span></div>
+            </div>
+            <div class="insp-block">
+              <div class="insp-label"># actions</div>
+              <button class="insp-action" id="inspReload">reload onebot</button>
+              <button class="insp-action" id="inspLogs">open logs</button>
+              <button class="insp-action" id="inspSettings">settings</button>
+            </div>
+          </aside>
+        </div>
+        <div class="prompt-bar">
+          <span class="prompt-sign">❯</span>
+          <input id="promptInput" class="prompt-input" autocomplete="off" spellcheck="false" placeholder="type a command — :overview  :logs  :reload  :help">
+          <span class="prompt-hint">ctrl+k palette · ? help</span>
+        </div>
+        <footer class="statusbar">
+          <span class="status-left">❯ <span id="statusPath">overview</span></span>
+          <span class="status-right"><span id="statusClock">--:--:--</span> · kanade core · local only</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root"></div>
+  <script src="/assets/app.js"></script>
+  <div class="palette" id="palette" hidden>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="command palette">
+      <div class="palette-head"><span>❯ command palette</span><kbd>esc</kbd></div>
+      <input id="paletteInput" class="palette-input" autocomplete="off" spellcheck="false" placeholder="search commands…">
+      <div class="palette-list" id="paletteList"></div>
+      <div class="palette-foot"><span>↑↓ move</span><span>enter run</span></div>
+    </div>
+  </div>
+
+  <div class="help" id="help" hidden>
+    <div class="help-box" role="dialog" aria-modal="true" aria-label="keyboard shortcuts">
+      <div class="palette-head"><span>❯ keyboard</span><kbd>esc</kbd></div>
+      <div class="help-grid">
+        <span>ctrl + k</span><b>command palette</b>
+        <span>/</span><b>focus prompt</b>
+        <span>?</span><b>this help</b>
+        <span>g then o/w/s/p/m/u/t/x/l</span><b>jump page</b>
+        <span>r / t</span><b>refresh / theme</b>
+        <span>esc</span><b>close / blur</b>
+      </div>
+      <div class="palette-foot"><span>prompt commands: :overview :logs :reload :theme :import :help :clear</span></div>
+    </div>
+  </div>
+
+  <script src="/assets/app-advanced.js"></script>
+
+</body>
+</html>

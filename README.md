@@ -1,4 +1,4 @@
-# 音游窝 QQ 机器人（AstrBot 插件）v3.18.0
+# 音游窝 QQ 机器人（KanadeBOT）v4.0.0
 
 > ⚠️ **使用声明**：本机器人仅供「音游窝」店内群内部使用。
 > 除下文「AWMC 开发者团队对本项目的支持」所列内容外，本项目未获得任何其他组织、公司或个人的授权、许可或背书，亦与其不存在任何关联。
@@ -18,7 +18,9 @@
 - 数据：站点统一 Bot API（`POST /api/botAction`，明钥鉴权、按 action 授权）；
 - 图片：**本机渲染**——Jinja2 生成 HTML，Playwright 驱动本机浏览器内核截图
   （Windows 直接使用系统自带的 Edge），风格为**宵崎奏主题 + 萌感字体（站酷快乐体）**；
-- 谱面与资料数据：水鱼查分器曲库（本地缓存 24 小时）+ 各 WIKI / 官网正文由本机抓取并解析；
+- 谱面与资料数据：落雪查分器（lxns）曲库（本地缓存 24 小时）+ v.wmc.pub 社区评分与浏览量排序 + 各 WIKI / 官网正文由本机抓取并解析；
+- 可选本地多模态能力（V4.0 新增）：低显存常驻 GPT-SoVITS 日语语音守护服务（`services/tts/` + `plugins/astrbot_plugin_kanade_jp_tts/`）与 18 组官方宵崎奏 Live2D 离线动图渲染管线（`services/live2d/` + `plugins/astrbot_plugin_kanade_live2d/`）；
+- 独立重构架构与 MCP 控制台（V4.0 新增）：`kanade_core/`（FastAPI 核心 + MV《还在收敛的解》碳黑蓝图/暖米纸白双配色控制台 + 统一 MCP Server & MCP App 前端源码）与 `mcp_plugin/kanade-core/`（Antigravity 插件模板）；
 - 可选接入 AWMC Bridge，直接使用发送者的 QQ 查分、同步成绩和开通 AWMC 档案；
 - 机台查询（`/dx玩家`）使用本机保存的 maidx 证书（`.p12`）直连，证书只在本地解密；
 - 电脑控制（shell / Python / OpenCode）同样是本机执行，只有授权操作员能触发。
@@ -105,7 +107,9 @@
 | 联网搜索 | 需要最新信息（新闻、活动、价格、更新等）时自动联网搜索（按次计费） | —— |
 | 萌娘百科 | 问到角色设定、作品背景、剧情或梗时自动查萌娘百科词条（搜索 + 本机解析正文） | —— |
 | 音游资料 | CHUNITHM/中二节奏、maimai/舞萌DX 的角色与曲目资料：自动查对应 WIKI 与官网并抓正文 | —— |
-| 谱面查询 | 难度、定数、物量、谱师：水鱼查分器曲库（本地缓存 24 小时），可附 v.wmc.pub 社区评分/标签 | —— |
+| 谱面查询 | 难度、定数、物量、谱师：落雪查分器（lxns）曲库（本地缓存 24 小时），可附 v.wmc.pub 社区评分/标签 | —— |
+| 日语语音双发（V4.0 插件） | 搭配 `plugins/astrbot_plugin_kanade_jp_tts` 与本机低显存 TTS：先发自然日语语音，紧接着发送纯净日文/中文两行字幕；支持 `/语音开`、`/语音关`、`/语音状态` | 长文本/链接自动跳过语音 |
+| Live2D 动图表情（V4.0 插件） | 搭配 `plugins/astrbot_plugin_kanade_live2d`：根据情绪或 `[motion:xxx]` 自动配发 18 组预渲染宵崎奏动作 GIF，支持 `/动作` 及 `/挥手`、`/害羞`、`/歪头` 等快捷指令 | 内置防刷屏冷却 |
 | 夜间谱面问答 | 向指定群的 aquadx bot 逐条提问「XXX是什么歌？」，收集回复后在本机生成报告 | 夜间窗口内限速 |
 | 长期记忆 | 自动记录群聊，每 12 小时在本机蒸馏一次（群规/常识/黑话），每次对话注入 | —— |
 | 玩家档案库 | 群友的称呼/身份/常聊话题/性格画像（`players.json`）；`player_lookup` 按需查询，当前说话者档案自动注入 | —— |
@@ -476,6 +480,21 @@ astrbot_plugin_dcs_whosin/
 | **v3.16.2** | **会馆群收敛为仅操作员本人可用电脑控制；该群其他人调用一律拒绝** |
 | **v3.17.0** | **本地化收口：`/b50` 查分图、`/dx玩家` 机台查询、v.wmc.pub 谱面社区评分全部改由本机渲染与直连；README 全篇改为本机部署口径；删掉 Windows 一键脚本 / watchdog / 打包辅助，`deploy/` 只留可选容器与 Linux 脚本** |
 | **v3.18.0** | **接入 AWMC 查分与成绩同步（OneBot）：专用 Bridge 客户端、按 QQ 查分/更新/传分、回环 SSH 隧道；首次使用自动建 BBS 账号并展示用户协议；新增签到、报表与分析指令；README 补充 AWMC 支持说明并脱敏 QQ / 群号** |
+| **v4.0.0** | **V4.0 全生态大版本升级：① 主插件 `dcs_whosin` 谱面与问答曲库迁移至落雪查分器（`dcs_lxns.py`）+ `v.wmc.pub` 热度排序，新增进离店断连日志节流防刷屏；② 新增低显存常驻日语 TTS 守护服务（`services/tts/`，~530MB VRAM）与日中纯净双行语音插件（`plugins/astrbot_plugin_kanade_jp_tts/`）；③ 新增 18 组官方宵崎奏 Live2D 确定性 GIF 渲染管线（`services/live2d/`）与动作表情插件（`plugins/astrbot_plugin_kanade_live2d/`）；④ 合入脱敏版独立核心 `kanade_core/`（含《还在收敛的解》碳黑蓝图/暖米纸白双配色 Web 控制台、HTTP TTS/Live2D 集成）及统一 MCP Server / MCP App 插件模板（`mcp_plugin/kanade-core/`）** |
+
+## V4.0 仓库模块一览
+
+仓库根目录保持为可直接安装的 AstrBot 主插件 `astrbot_plugin_dcs_whosin`，V4.0 新增的配套插件、本地服务与独立重构核心统一组织在子目录中：
+
+| 目录 | 说明 |
+|------|------|
+| `/`（仓库根目录） | AstrBot 核心插件 `astrbot_plugin_dcs_whosin`（v4.0.0），在店查询、进离店播报、包场、AWMC、落雪曲库、长期记忆与玩家档案 |
+| `plugins/astrbot_plugin_kanade_jp_tts/` | AstrBot 日语语音与日中纯净双行回复插件 |
+| `plugins/astrbot_plugin_kanade_live2d/` | AstrBot 宵崎奏 18 组官方 Live2D 动图动作插件（含快捷动作指令） |
+| `services/tts/` | 低显存常驻 GPT-SoVITS HTTP 服务（`:9880`）与 Windows 看门狗脚本（不含模型权重与参考音频） |
+| `services/live2d/` | Playwright + PixiJS + FFmpeg 离线 Live2D GIF 批量渲染管线源码与 18 组动作目录（不含 `.moc3` 模型、SDK 与 GIF） |
+| `kanade_core/` | 独立重构版 Kanade Core（FastAPI + SQLite + MV《还在收敛的解》双配色控制台 + 13 工具 MCP Server + MCP App 单文件构建源码） |
+| `mcp_plugin/kanade-core/` | Antigravity MCP 插件配置模板与 Skill（`kanade-core`） |
 
 ## 常见问题
 

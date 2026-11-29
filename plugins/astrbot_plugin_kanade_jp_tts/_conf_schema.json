@@ -1,0 +1,32 @@
+{
+  "enable": {
+    "description": "启用小奏日语语音 + 日文原文与中文翻译双发模式",
+    "type": "bool",
+    "default": true
+  },
+  "max_tts_chars": {
+    "description": "触发语音合成的最大单语字符数（超过此长度的长攻略/列表将自动跳过语音，直接发文字）",
+    "type": "int",
+    "default": 140
+  },
+  "fallback_translate_zh": {
+    "description": "当模型偶尔只回复了纯中文时，自动补翻成日文以合成语音并附带中文翻译",
+    "type": "bool",
+    "default": true
+  },
+  "jp_prefix": {
+    "description": "日文原文行前缀（默认留空，直接显示日文行）",
+    "type": "string",
+    "default": ""
+  },
+  "zh_prefix": {
+    "description": "中文翻译行前缀（默认留空，直接显示中文翻译行）",
+    "type": "string",
+    "default": ""
+  },
+  "tts_health_url": {
+    "description": "本机低显存语音服务健康检查地址",
+    "type": "string",
+    "default": "http://127.0.0.1:9880/health"
+  }
+}

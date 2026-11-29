@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Transparent 10% safe padding around bold obsidian & vermilion MV blueprint badge -->
+  <rect x="14" y="14" width="100" height="100" rx="10" fill="#101116" stroke="#EB5B25" stroke-width="4"/>
+  <!-- Corner viewfinder registration ticks -->
+  <path d="M24 34 V24 H34 M94 24 H104 V34 M24 94 V104 H34 M94 104 H104 V94" fill="none" stroke="#2EC4B6" stroke-width="2.5" stroke-linecap="square"/>
+  <!-- Oscilloscope resonance ring -->
+  <circle cx="64" cy="64" r="30" fill="none" stroke="#2EC4B6" stroke-width="2" stroke-dasharray="6 4" opacity="0.85"/>
+  <!-- Bold K monogram in Warm Archival Ivory + Vermilion accent -->
+  <path d="M46 40 H55 V60 L75 40 H86 L65 62 L87 88 H75 L58 67 L55 70 V88 H46 Z" fill="#F3EFE6"/>
+  <rect x="46" y="40" width="9" height="12" fill="#EB5B25"/>
+  <circle cx="84" cy="44" r="4" fill="#EB5B25"/>
+</svg>

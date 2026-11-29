@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; }
+    #cv { display: block; }
+  </style>
+  <script src="live2dcubismcore.min.js"></script>
+  <script src="pixi.min.js"></script>
+  <script src="cubism4.min.js"></script>
+</head>
+<body>
+<script>
+const qs = new URLSearchParams(location.search);
+const W = Number(qs.get("w") || 384);
+const H = Number(qs.get("h") || 384);
+const MODEL_URL = decodeURIComponent(qs.get("m") || "models/kanade/kanade.model3.json");
+const BG_URL = qs.get("bg") === "transparent" ? "" : (qs.get("bg") || "bg25.webp");
+
+const canvas = document.createElement("canvas");
+canvas.id = "cv";
+document.body.appendChild(canvas);
+
+const app = new PIXI.Application({
+  view: canvas,
+  width: W,
+  height: H,
+  backgroundAlpha: BG_URL ? 1 : 0,
+  backgroundColor: 0x1c1b29,
+  antialias: true,
+  preserveDrawingBuffer: true,
+  autoDensity: true,
+  autoStart: false,
+  resolution: 1,
+});
+
+const bgLayer = new PIXI.Container();
+const charLayer = new PIXI.Container();
+const fxLayer = new PIXI.Container();
+app.stage.addChild(bgLayer, charLayer, fxLayer);
+
+let model = null;
+let coreModel = null;
+let defaultParamValues = [];
+let defaultPartOpacities = [];
+let paramIndexById = new Map();
+let partIndexById = new Map();
+let baseScale = 1.0;
+let baseX = W / 2;
+let baseY = H / 2;
+
+// ---------- Backdrop: 25時 Empty SEKAI soft depth-of-field card ----------
+function makeGradientTexture(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+
+  // Subtle dark twilight vignette so Kanade's pale silver hair pops cleanly
+  const rad = ctx.createRadialGradient(w * 0.5, h * 0.36, w * 0.14, w * 0.5, h * 0.5, w * 0.78);
+  rad.addColorStop(0, "rgba(28, 26, 46, 0.08)");
+  rad.addColorStop(0.62, "rgba(22, 20, 38, 0.30)");
+  rad.addColorStop(1, "rgba(15, 14, 28, 0.62)");
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Delicate bottom gradient for card grounding
+  const bot = ctx.createLinearGradient(0, h * 0.68, 0, h);
+  bot.addColorStop(0, "rgba(18, 17, 32, 0)");
+  bot.addColorStop(1, "rgba(18, 17, 32, 0.42)");
+  ctx.fillStyle = bot;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle luminous inner border
+  ctx.strokeStyle = "rgba(230, 224, 255, 0.22)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, w - 2, h - 2);
+
+  return PIXI.Texture.from(c);
+}
+
+async function setupBackground() {
+  if (!BG_URL) return;
+  const tex = await PIXI.Texture.fromURL(BG_URL);
+  const spr = new PIXI.Sprite(tex);
+  const scale = Math.max(W / tex.width, H / tex.height) * 1.06;
+  spr.scale.set(scale);
+  spr.anchor.set(0.5);
+  spr.x = W / 2;
+  spr.y = H / 2;
+  const blur = new PIXI.filters.BlurFilter(2.4, 4);
+  spr.filters = [blur];
+  bgLayer.addChild(spr);
+
+  const tint = new PIXI.Sprite(makeGradientTexture(W, H));
+  fxLayer.addChild(tint);
+}
+
+// ---------- Exact Cubism 3/4 .motion3.json Curve Evaluator ----------
+function evalCubicBezier(t, t0, v0, c1t, c1v, c2t, c2v, t1, v1) {
+  const span = t1 - t0;
+  if (span <= 1e-6) return v1;
+  // Cubism uses Bezier parameterized by u in [0,1]; solve x(u) = t via Newton/bisection
+  let lo = 0, hi = 1, u = (t - t0) / span;
+  for (let i = 0; i < 8; i++) {
+    const inv = 1 - u;
+    const x = inv * inv * inv * t0 + 3 * inv * inv * u * c1t + 3 * inv * u * u * c2t + u * u * u * t1;
+    const err = x - t;
+    if (Math.abs(err) < 1e-5) break;
+    if (err < 0) lo = u; else hi = u;
+    const dx = 3 * inv * inv * (c1t - t0) + 6 * inv * u * (c2t - c1t) + 3 * u * u * (t1 - c2t);
+    if (Math.abs(dx) > 1e-6) {
+      const next = u - err / dx;
+      u = (next >= lo && next <= hi) ? next : (lo + hi) * 0.5;
+    } else {
+      u = (lo + hi) * 0.5;
+    }
+  }
+  const inv = 1 - u;
+  return inv * inv * inv * v0 + 3 * inv * inv * u * c1v + 3 * inv * u * u * c2v + u * u * u * v1;
+}
+
+function evalCurve(segments, time) {
+  if (!segments || segments.length < 2) return null;
+  if (time <= segments[0]) return segments[1];
+  let i = 0;
+  let t0 = segments[0];
+  let v0 = segments[1];
+  i = 2;
+  while (i < segments.length) {
+    const segType = segments[i++];
+    if (segType === 0) {
+      // Linear
+      const t1 = segments[i++], v1 = segments[i++];
+      if (time <= t1) {
+        const span = t1 - t0;
+        const a = span > 1e-6 ? (time - t0) / span : 1;
+        return v0 + (v1 - v0) * a;
+      }
+      t0 = t1; v0 = v1;
+    } else if (segType === 1) {
+      // Bezier
+      const c1t = segments[i++], c1v = segments[i++];
+      const c2t = segments[i++], c2v = segments[i++];
+      const t1 = segments[i++], v1 = segments[i++];
+      if (time <= t1) {
+        return evalCubicBezier(time, t0, v0, c1t, c1v, c2t, c2v, t1, v1);
+      }
+      t0 = t1; v0 = v1;
+    } else if (segType === 2) {
+      // Stepped
+      const t1 = segments[i++], v1 = segments[i++];
+      if (time < t1) return v0;
+      t0 = t1; v0 = v1;
+    } else if (segType === 3) {
+      // InverseStepped
+      const t1 = segments[i++], v1 = segments[i++];
+      if (time < t1) return v1;
+      t0 = t1; v0 = v1;
+    } else {
+      break;
+    }
+  }
+  return v0;
+}
+
+function applyMotionJson(motionData, time, weight = 1.0) {
+  if (!motionData || !motionData.Curves) return;
+  const dur = (motionData.Meta && motionData.Meta.Duration) || 0;
+  const t = dur > 0 ? Math.min(Math.max(time, 0), dur) : Math.max(time, 0);
+
+  for (const curve of motionData.Curves) {
+    const val = evalCurve(curve.Segments, t);
+    if (val === null || Number.isNaN(val)) continue;
+    if (curve.Target === "Parameter") {
+      const idx = paramIndexById.get(curve.Id);
+      if (idx !== undefined) {
+        if (weight >= 0.999) {
+          coreModel.setParameterValueByIndex(idx, val);
+        } else {
+          const cur = coreModel._parameterValues[idx];
+          coreModel.setParameterValueByIndex(idx, cur + (val - cur) * weight);
+        }
+      }
+    } else if (curve.Target === "PartOpacity") {
+      const idx = partIndexById.get(curve.Id);
+      if (idx !== undefined) {
+        coreModel.setPartOpacityByIndex(idx, val);
+      }
+    }
+  }
+}
+
+function resetPoseToDefaults() {
+  for (let i = 0; i < defaultParamValues.length; i++) {
+    coreModel.setParameterValueByIndex(i, defaultParamValues[i]);
+  }
+  for (let i = 0; i < defaultPartOpacities.length; i++) {
+    coreModel.setPartOpacityByIndex(i, defaultPartOpacities[i]);
+  }
+}
+
+// Measure visible non-transparent pixels directly from WebGL canvas for exact portrait framing!
+function measureVisibleBounds() {
+  const prevBgVis = bgLayer.visible;
+  const prevFxVis = fxLayer.visible;
+  const prevAlpha = app.renderer.backgroundAlpha;
+  bgLayer.visible = false;
+  fxLayer.visible = false;
+  app.renderer.backgroundAlpha = 0;
+  coreModel.update();
+  app.renderer.render(app.stage);
+
+  const gl = app.renderer.gl;
+  const pixels = new Uint8Array(W * H * 4);
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+
+  let minX = W, maxX = -1, minY = H, maxY = -1;
+  // Note: WebGL readPixels row 0 is BOTTOM of canvas -> flip Y
+  for (let y = 0; y < H; y++) {
+    const canvasY = H - 1 - y;
+    const rowOff = y * W * 4;
+    for (let x = 0; x < W; x++) {
+      if (pixels[rowOff + x * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (canvasY < minY) minY = canvasY;
+        if (canvasY > maxY) maxY = canvasY;
+      }
+    }
+  }
+
+  bgLayer.visible = prevBgVis;
+  fxLayer.visible = prevFxVis;
+  app.renderer.backgroundAlpha = prevAlpha;
+  return { minX, maxX, minY, maxY, width: maxX - minX + 1, height: maxY - minY + 1 };
+}
+
+function autoFrameBustPortrait(zoomFactor = 2.05, topMarginRatio = 0.055) {
+  // Pass 1: fit entire model inside canvas so all pixels are visible for measurement
+  model.scale.set(1);
+  model.anchor.set(0.5, 0.5);
+  const fullScale = Math.min((W * 0.85) / model.internalModel.width, (H * 0.85) / model.internalModel.height);
+  model.scale.set(fullScale);
+  model.x = W / 2;
+  model.y = H / 2;
+
+  const b1 = measureVisibleBounds();
+  if (b1.maxX < 0 || b1.height <= 0) {
+    console.log("FRAME_WARN empty bounds");
+    return;
+  }
+
+  // Pass 2: compute exact portrait scale relative to measured visible full-body height
+  // Bust-up anime portrait shows head + shoulders + arms/hands + upper torso cleanly!
+  const targetBodyHeight = H * zoomFactor;
+  const scaleMul = targetBodyHeight / b1.height;
+  const newScale = fullScale * scaleMul;
+  const visCenterX = (b1.minX + b1.maxX) * 0.5;
+  const visTopY = b1.minY;
+
+  model.scale.set(newScale);
+  // Shift model so visCenterX lands on W/2 and visTopY lands on H * topMarginRatio
+  model.x = W / 2 + (model.x - visCenterX) * scaleMul;
+  model.y = H * topMarginRatio + (model.y - visTopY) * scaleMul;
+
+  baseScale = newScale;
+  baseX = model.x;
+  baseY = model.y;
+
+  const b2 = measureVisibleBounds();
+  console.log("FRAMED", JSON.stringify({ b1, b2, scale: Number(newScale.toFixed(4)), x: Math.round(baseX), y: Math.round(baseY) }));
+}
+
+// ---------- Public Rendering API called by render_gifs.js ----------
+const motionCache = new Map();
+async function loadMotionJson(url) {
+  if (!url) return null;
+  if (motionCache.has(url)) return motionCache.get(url);
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error("Failed to load motion: " + url + " HTTP " + resp.status);
+  const data = await resp.json();
+  motionCache.set(url, data);
+  return data;
+}
+
+window.setFraming = (zoomFactor = 2.05, topMarginRatio = 0.055) => {
+  resetPoseToDefaults();
+  autoFrameBustPortrait(zoomFactor, topMarginRatio);
+  coreModel.update();
+  app.renderer.render(app.stage);
+  return true;
+};
+
+// Render a full deterministic animation sequence and return base64 PNG frames
+window.renderClip = async (opts) => {
+  const {
+    motionUrl,
+    facialUrl,
+    fps = 16,
+    duration = 2.2,
+    warmupSec = 0.35,
+  } = opts || {};
+
+  const bodyMotion = motionUrl ? await loadMotionJson(motionUrl) : null;
+  const facialMotion = facialUrl ? await loadMotionJson(facialUrl) : null;
+
+  const bodyDur = (bodyMotion && bodyMotion.Meta && bodyMotion.Meta.Duration) || duration;
+  const faceDur = (facialMotion && facialMotion.Meta && facialMotion.Meta.Duration) || duration;
+  const clipDur = Math.min(duration, Math.max(1.5, Math.min(bodyDur, 2.6)));
+  const totalFrames = Math.max(12, Math.round(clipDur * fps));
+  const dt = 1 / fps;
+
+  // Reset physics cleanly by stepping a short neutral/initial warmup
+  resetPoseToDefaults();
+  if (bodyMotion) applyMotionJson(bodyMotion, 0, 1.0);
+  if (facialMotion) applyMotionJson(facialMotion, 0, 1.0);
+  const warmSteps = Math.max(1, Math.round(warmupSec * fps));
+  for (let w = 0; w < warmSteps; w++) {
+    if (model.internalModel.physics) {
+      model.internalModel.physics.evaluate(coreModel, dt);
+    }
+    coreModel.update();
+  }
+
+  const frames = [];
+  const breathIdx = paramIndexById.get("ParamBreath");
+  const eyeLIdx = paramIndexById.get("ParamEyeLOpen");
+  const eyeRIdx = paramIndexById.get("ParamEyeROpen");
+
+  // Compute smooth loop-out blend window on last 18% of clip so GIF loops cleanly without a hard snap
+  const loopBlendStart = Math.floor(totalFrames * 0.82);
+
+  for (let f = 0; f < totalFrames; f++) {
+    const t = f * dt;
+    // Map body time cleanly across the full motion's best active window
+    const tBody = bodyDur > clipDur ? (t / clipDur) * Math.min(bodyDur, clipDur * 1.15) : t;
+    const tFace = faceDur > 0 ? Math.min(t, faceDur) : t;
+
+    resetPoseToDefaults();
+
+    // Gentle natural breathing
+    if (breathIdx !== undefined) {
+      coreModel.setParameterValueByIndex(breathIdx, 0.5 + 0.5 * Math.sin((f / totalFrames) * Math.PI * 2));
+    }
+
+    // Apply official body motion + facial expression simultaneously
+    if (bodyMotion) applyMotionJson(bodyMotion, tBody, 1.0);
+    if (facialMotion) applyMotionJson(facialMotion, tFace, 1.0);
+
+    // Subtle smooth blend back toward t=0 on final ~18% of frames for seamless looping!
+    if (f >= loopBlendStart && totalFrames - loopBlendStart > 1) {
+      const rawA = (f - loopBlendStart) / (totalFrames - loopBlendStart);
+      const smoothA = rawA * rawA * (3 - 2 * rawA); // smoothstep
+      if (bodyMotion) applyMotionJson(bodyMotion, 0, smoothA * 0.72);
+      if (facialMotion) applyMotionJson(facialMotion, 0, smoothA * 0.55);
+    }
+
+    // Subtle natural blink near middle of clip ONLY if facial expression currently keeps eyes open (>0.85)
+    const blinkFrame = Math.floor(totalFrames * 0.52);
+    const bDist = Math.abs(f - blinkFrame);
+    if (bDist <= 1 && eyeLIdx !== undefined && eyeRIdx !== undefined) {
+      const curL = coreModel._parameterValues[eyeLIdx];
+      const curR = coreModel._parameterValues[eyeRIdx];
+      if (curL > 0.85 && curR > 0.85) {
+        const mul = bDist === 0 ? 0.12 : 0.55;
+        coreModel.setParameterValueByIndex(eyeLIdx, curL * mul);
+        coreModel.setParameterValueByIndex(eyeRIdx, curR * mul);
+      }
+    }
+
+    // Step official Live2D hair/clothing physics
+    if (model.internalModel.physics) {
+      model.internalModel.physics.evaluate(coreModel, dt);
+    }
+    coreModel.update();
+    app.renderer.render(app.stage);
+
+    frames.push(canvas.toDataURL("image/png").slice("data:image/png;base64,".length));
+  }
+
+  return {
+    frameCount: frames.length,
+    fps,
+    duration: Number((frames.length / fps).toFixed(2)),
+    frames,
+  };
+};
+
+// ---------- Boot ----------
+(async () => {
+  try {
+    await setupBackground();
+    model = await PIXI.live2d.Live2DModel.from(MODEL_URL, { autoInteract: false });
+    model.autoUpdate = false;
+    model.internalModel.autoUpdate = false;
+    charLayer.addChild(model);
+
+    coreModel = model.internalModel.coreModel;
+    const pIds = coreModel._parameterIds || [];
+    const pVals = coreModel._parameterValues || [];
+    for (let i = 0; i < pIds.length; i++) {
+      paramIndexById.set(pIds[i], i);
+      defaultParamValues.push(pVals[i] !== undefined ? pVals[i] : 0);
+    }
+    const partIds = coreModel._partIds || [];
+    const partOps = coreModel._partOpacities || [];
+    for (let i = 0; i < partIds.length; i++) {
+      partIndexById.set(partIds[i], i);
+      defaultPartOpacities.push(partOps[i] !== undefined ? partOps[i] : 1);
+    }
+
+    // Initial framing (bust-up portrait showing head, side-locks, shoulders, arms & animated hands)
+    autoFrameBustPortrait(2.10, 0.055);
+    coreModel.update();
+    app.renderer.render(app.stage);
+
+    console.log("KANADE_READY", JSON.stringify({ params: pIds.length, parts: partIds.length, hasPhysics: Boolean(model.internalModel.physics) }));
+    window.__ready = true;
+  } catch (err) {
+    console.error("BOOT_ERROR", err && err.stack ? err.stack : String(err));
+    window.__error = String(err);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanade Core · login</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="login-body">
+  <div class="scanline" aria-hidden="true"></div>
+  <div class="login-term">
+    <div class="term-bar">
+      <span class="term-dots"><i></i><i></i><i></i></span>
+      <span class="term-title">KANADE CORE // OPERATOR AUTH</span>
+      <span class="term-meta">SYNC_LOCK=1.00 · LOCAL</span>
+    </div>
+
+    <div class="login-grid">
+      <section class="login-hero">
+        <pre class="hero-mark">  ██╗  ██╗
+  ██║ ██╔╝
+  █████╔╝
+  ██╔═██╗
+  ██║  ██╗
+  ╚═╝  ╚═╝</pre>
+        <p class="eyebrow"># nightcord · self-hosted bot</p>
+        <h1>kanade core</h1>
+        <p class="hero-copy">宵崎奏 Bot 的自研控制台。<br>会话、模型、记忆、玩家与工具，都在这里。</p>
+        <div class="equalizer" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="hero-chips">
+          <span>[onebot-v11]</span>
+          <span>[remote-llm]</span>
+          <span>[sqlite]</span>
+          <span>[audit]</span>
+        </div>
+      </section>
+
+      <section class="login-card-wrap">
+        <div class="login-card">
+          <div class="login-head">
+            <p class="eyebrow">❯ auth</p>
+            <h2>operator login</h2>
+            <p class="hint">输入控制台凭据继续。</p>
+          </div>
+          <div class="login-console"><span>connecting 127.0.0.1:6201</span><span>awaiting credentials<span class="blink">_</span></span></div>
+          <form id="loginForm" autocomplete="off">
+            <label class="field">
+              <span>❯ username</span>
+              <input class="input" id="username" value="admin" autocomplete="username">
+            </label>
+            <label class="field">
+              <span>❯ password</span>
+              <input class="input" id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+            </label>
+            <p class="form-error" id="loginError"></p>
+            <button class="btn btn-primary btn-block" type="submit" id="loginBtn">enter</button>
+          </form>
+          <div class="login-hint">
+            <span class="dot"></span>
+            default <b>admin</b> / <b>kanade</b> — change it after login
+          </div>
+        </div>
+        <p class="login-foot">kanade core · 音游窝内部使用</p>
+      </section>
+    </div>
+  </div>
+  <script src="/assets/login.js"></script>
+</body>
+</html>

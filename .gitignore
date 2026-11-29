@@ -1,11 +1,43 @@
 # ---- 大文件：不入库（GitHub 单文件 100MB 限制 / 传输速度）----
 NapCat/
+NapCat_backup_20260929/
 deploy/installers/
 deploy/runtime/
+node_modules/
+kanade_core/mcp_app/dist/
+services/live2d/assets/
 
-# ---- 运行时产物 ----
+# ---- 数据库、密钥与运行态数据（严禁入库）----
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.p12
+*.cred
+*.pem
+.env
+.env.*
+kanade_core/data/
+kanade_core/data_test/
+kanade_core/archive/
+
+# ---- 模型权重与媒体产物 ----
+*.ckpt
+*.pth
+*.safetensors
+*.onnx
+*.moc3
+*.wav
+*.mp3
+
+# ---- 运行时产物与缓存 ----
 __pycache__/
 *.pyc
 *.pyo
+*.log
+*.bak
+*.bak_*
+.tmp_*
+_cache*/
 deploy/watchdog.log
-NapCat_backup_20260929/

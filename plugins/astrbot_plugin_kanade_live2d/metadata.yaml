@@ -1,0 +1,5 @@
+name: astrbot_plugin_kanade_live2d
+desc: 小奏官方 Live2D 动图表情动作插件（18 组 Project SEKAI 官方骨骼动作 + 表情，零延迟预渲染动图，与日语语音双语字幕无缝协同）
+version: 1.0.0
+author: Kanade Local Live2D
+repo: ""

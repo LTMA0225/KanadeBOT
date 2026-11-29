@@ -1,0 +1,47 @@
+{
+  "enable": {
+    "description": "启用小奏回复时自动附带合适的 Live2D 动作动图",
+    "type": "bool",
+    "default": true
+  },
+  "assets_dir": {
+    "description": "预渲染动图目录（默认 D:\\kzj_live2d\\assets\\motions）",
+    "type": "string",
+    "default": "D:\\kzj_live2d\\assets\\motions"
+  },
+  "catalog_path": {
+    "description": "动作配置清单路径（默认 D:\\kzj_live2d\\motions_catalog.json）",
+    "type": "string",
+    "default": "D:\\kzj_live2d\\motions_catalog.json"
+  },
+  "send_mode": {
+    "description": "发送方式：separate（语音/文字发完后独立发大号动图表情，推荐）或 inline（与文字合并在同一条气泡）",
+    "type": "string",
+    "default": "separate"
+  },
+  "cooldown_seconds": {
+    "description": "同一群/私聊自动发动图的冷却秒数（防刷屏；/动作 手动指令不受冷却限制）",
+    "type": "int",
+    "default": 20
+  },
+  "trigger_probability": {
+    "description": "冷却结束后、常规情绪命中时的触发概率（0.0~1.0，强情绪或显式标签优先触发）",
+    "type": "float",
+    "default": 0.75
+  },
+  "max_reply_chars": {
+    "description": "超过此字数的长攻略/谱面表自动不附带动作图",
+    "type": "int",
+    "default": 180
+  },
+  "inject_llm_tag": {
+    "description": "在提示词中引导模型按语境输出隐形动作标签（发送前自动剥离，零额外请求延迟）",
+    "type": "bool",
+    "default": true
+  },
+  "separate_delay_ms": {
+    "description": "separate 模式下文字发完后间隔多少毫秒发出动图（避免顺序乱掉）",
+    "type": "int",
+    "default": 280
+  }
+}

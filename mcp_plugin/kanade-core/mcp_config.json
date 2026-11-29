@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "kanade-core": {
+      "command": "python",
+      "args": [
+        "-u",
+        "D:\\KanadeCore\\mcp_server.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "KANADE_DATA": "D:\\KanadeCore\\data",
+        "KANADE_MCP_APP_HTML": "D:\\KanadeCore\\mcp_app\\dist\\kanade_console.html"
+      }
+    }
+  }
+}

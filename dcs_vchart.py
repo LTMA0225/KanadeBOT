@@ -42,7 +42,7 @@ class VChartError(Exception):
 
 
 def difficulty_from_level_label(label: str) -> Optional[int]:
-    """从水鱼档位里猜难度：BASIC/ADVANCED/EXPERT/MASTER/Re:MASTER。"""
+    """从难度档位标签里猜难度：BASIC/ADVANCED/EXPERT/MASTER/Re:MASTER。"""
     text = str(label or "").upper()
     if "RE:MASTER" in text or "REMASTER" in text:
         return 6
