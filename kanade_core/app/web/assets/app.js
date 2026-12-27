@@ -169,10 +169,13 @@ function initNav() {
 }
 
 function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  localStorage.setItem("kanade_theme", theme);
+  const mode = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = mode;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute("content", mode);
+  localStorage.setItem("kanade_theme", mode);
   const btn = $("#themeBtn");
-  if (btn) btn.innerHTML = icon(theme === "dark" ? "sun" : "moon");
+  if (btn) btn.innerHTML = icon(mode === "dark" ? "sun" : "moon");
 }
 function toggleTheme() { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); }
 
@@ -234,7 +237,8 @@ async function renderOverview() {
   state.overview = ov;
   state.settings = settings;
   updateStatus(ov);
-  const s = ov.stats;
+  const s = ov.stats || {};
+  const tools = ov.tools || {};
   const daily = dailyFill(s.daily);
   const max = Math.max(1, ...daily.map((d) => d.count));
   const hour = new Date().getHours();
@@ -282,7 +286,7 @@ async function renderOverview() {
           <div class="status-row"><span class="status-dot ${connected ? "" : "off"}"></span><span class="status-key">OneBot</span><span class="status-val">${connected ? "已连接" : "未连接"}</span><span class="status-extra">${connected && ov.onebot.self_id ? "QQ " + esc(ov.onebot.self_id) : ""}</span></div>
           <div class="status-row"><span class="status-dot ${provider ? "" : "off"}"></span><span class="status-key">模型源</span><span class="status-val">${provider ? esc(provider.id) : "未配置"}</span><span class="status-extra">${provider ? esc(provider.model) : ""}</span></div>
           <div class="status-row"><span class="status-dot"></span><span class="status-key">唤醒前缀</span><span class="status-val">${esc((settingsBot.wake_prefixes || []).join(" / ") || "—")}</span><span class="status-extra">${(settingsBot.allowed_groups || []).length} 个群</span></div>
-          <div class="status-row"><span class="status-dot ${ov.tools.pc_enabled ? "" : "off"}"></span><span class="status-key">电脑控制</span><span class="status-val">${ov.tools.pc_enabled ? "已开启" : "已关闭"}</span><span class="status-extra">${ov.tools.opencode_enabled ? "OpenCode 开启" : ""}</span></div>
+          <div class="status-row"><span class="status-dot ${tools.pc_enabled ? "" : "off"}"></span><span class="status-key">电脑控制</span><span class="status-val">${tools.pc_enabled ? "已开启" : "已关闭"}</span><span class="status-extra">${tools.opencode_enabled ? "OpenCode 开启" : ""}</span></div>
           <div class="status-row"><span class="status-dot"></span><span class="status-key">运行时间</span><span class="status-val">${fmtDuration(ov.uptime)}</span><span class="status-extra">uptime</span></div>
         </div>
       </div>
@@ -915,7 +919,7 @@ function testChatModal() {
 /* ---------------- boot ---------------- */
 async function boot() {
   initNav();
-  setTheme(localStorage.getItem("kanade_theme") || "dark");
+  setTheme(localStorage.getItem("kanade_theme") || "light");
   try {
     state.me = await api("/api/me");
     $("#sideUser").textContent = state.me.username || "admin";

@@ -120,7 +120,7 @@ async def qr_from_image(component, scan_gate: asyncio.Semaphore) -> str | None:
             import aiohttp
 
             secure_url = url._replace(scheme='https', netloc=url.hostname, fragment='').geturl()
-            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as session:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8), trust_env=False) as session:
                 async with session.get(secure_url, allow_redirects=False) as response:
                     if response.status != 200 or (response.content_length or 0) > MAX_IMAGE_BYTES:
                         return None
@@ -275,7 +275,7 @@ class AwmcBridge:
             'X-AWMC-Sig': hmac.new(self._secret.encode(), canonical, hashlib.sha256).hexdigest(),
         }
         if self._session is None or self._session.closed:
-            self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12, connect=5))
+            self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12, connect=5), trust_env=False)
         try:
             async with self._session.request(method, origin + path, data=body, headers=headers,
                                              allow_redirects=False) as response:

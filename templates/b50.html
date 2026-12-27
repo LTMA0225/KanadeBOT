@@ -3,27 +3,48 @@
 <head>
 <meta charset="utf-8">
 <style>
-  /* 素材全部本地内联（封面走 data URI），渲染器会拦截一切外网请求 */
+  /* 统一 UI 主题：宵崎奏 · 晨光音盒浅色（Kanade Gentle Tone Light）
+     素材全部本地内联（封面走 data URI），渲染器会拦截一切外网请求 */
   @font-face {
     font-family: "ZCOOL KuaiLe";
     src: url("{{ asset_base }}/fonts/ZCOOLKuaiLe-Regular.ttf") format("truetype");
     font-display: block;
   }
+
+  :root {
+    --in-oklab: ;
+    --ink: #1b2836;
+    --ink-soft: #36495c;
+    --ink-muted: #586e82;
+    --accent: #4e79a7;
+    --teal: #2e8b99;
+    --rose: #c86d8e;
+    --amber: #b37320;
+    --glass: rgba(255, 255, 255, 0.80);
+    --glass-hi: rgba(255, 255, 255, 0.90);
+    --border: rgba(84, 126, 158, 0.28);
+  }
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root { --in-oklab: in oklab; }
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 100%; }
   body {
-    font-family: "ZCOOL KuaiLe", "Microsoft YaHei", "PingFang SC", sans-serif;
-    color: #eef2ff;
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
   }
+
   .frame {
     position: relative;
     width: 100%;
-    padding: 24px 26px 14px;
+    padding: 24px 26px 16px;
     background-image:
-      linear-gradient(170deg, rgba(9, 12, 30, 0.86), rgba(14, 10, 34, 0.92) 70%, rgba(7, 8, 22, 0.96)),
+      linear-gradient(170deg var(--in-oklab), rgba(247, 250, 253, 0.78), rgba(241, 247, 251, 0.72) 55%, rgba(246, 250, 252, 0.86)),
       url("{{ asset_base }}/bg.jpg");
     background-size: cover;
-    background-position: center 22%;
+    background-position: 62% 18%;
   }
   .frame::before {
     content: "";
@@ -31,110 +52,189 @@
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(90% 70% at 82% 0%, rgba(150, 120, 255, 0.18), transparent 60%),
-      radial-gradient(80% 60% at 8% 100%, rgba(80, 200, 255, 0.12), transparent 62%);
+      radial-gradient(90% 60% at 85% 0%, rgba(255, 255, 255, 0.50), transparent 62%),
+      radial-gradient(80% 55% at 8% 100%, rgba(210, 234, 240, 0.45), transparent 64%);
   }
 
-  header { position: relative; display: flex; align-items: flex-end; gap: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(180, 200, 255, 0.22); }
+  header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(30, 56, 78, 0.11), inset 0 1px 0 #ffffff;
+  }
   .logo-card {
     flex: none;
-    background: rgba(12, 18, 42, 0.40);
-    border: 1px solid rgba(255, 255, 255, 0.32);
-    border-radius: 16px;
-    padding: 6px 14px;
+    background: var(--glass-hi);
+    border: 1px solid rgba(78, 121, 167, 0.22);
+    border-radius: 14px;
+    padding: 6px 12px;
+    box-shadow: 0 4px 10px rgba(34, 62, 86, 0.08);
   }
-  .logo-card img { height: 42px; display: block; }
+  .logo-card img { height: 40px; display: block; filter: drop-shadow(0 2px 4px rgba(32, 54, 82, 0.22)); }
   .who { flex: 1; min-width: 0; }
-  .who .kicker { font-size: 12px; letter-spacing: 0.34em; color: rgba(190, 205, 250, 0.72); }
-  .who h1 { font-size: 34px; line-height: 1.25; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 12px rgba(10, 14, 40, 0.9); }
-  .who .sub { margin-top: 4px; font-size: 13px; letter-spacing: 0.16em; color: rgba(205, 215, 250, 0.78); }
-  .rating { flex: none; text-align: right; }
-  .rating .num { font-size: 44px; line-height: 1; color: #fff; text-shadow: 0 0 20px rgba(150, 180, 255, 0.65); }
-  .rating .lbl { margin-top: 4px; font-size: 12px; letter-spacing: 0.32em; color: rgba(190, 205, 250, 0.75); }
-  .rating .plate { margin-top: 2px; font-size: 13px; color: rgba(255, 226, 185, 0.9); }
+  .who .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.28em; color: var(--teal); }
+  .who h1 {
+    font-family: "ZCOOL KuaiLe", "Microsoft YaHei UI", sans-serif;
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .who .sub { margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--ink-muted); }
+
+  .rating {
+    flex: none;
+    text-align: right;
+    padding: 8px 16px;
+    border-radius: 16px;
+    background: var(--glass-hi);
+    border: 1px solid rgba(78, 121, 167, 0.26);
+    box-shadow: inset 0 1px 0 #ffffff;
+  }
+  .rating .num {
+    font-family: "ZCOOL KuaiLe", "Microsoft YaHei UI", sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .rating .lbl { margin-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.30em; color: var(--teal); }
+  .rating .plate { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--amber); }
 
   .headline { position: relative; display: flex; align-items: center; gap: 14px; margin: 16px 0 10px; }
   .tag {
     font-size: 12px;
-    letter-spacing: 0.16em;
-    padding: 3px 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 4px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    background: linear-gradient(135deg, rgba(140, 170, 255, 0.5), rgba(190, 160, 255, 0.42));
+    color: #ffffff;
+    background: linear-gradient(135deg var(--in-oklab), var(--accent), var(--teal));
+    box-shadow: 0 4px 10px rgba(46, 139, 153, 0.22);
   }
-  .headline .sum { margin-left: auto; font-size: 14px; letter-spacing: 0.08em; color: rgba(215, 225, 255, 0.86); }
+  .headline.new .tag {
+    background: linear-gradient(135deg var(--in-oklab), var(--rose), var(--accent));
+    box-shadow: 0 4px 10px rgba(200, 109, 142, 0.22);
+  }
+  .headline .sum {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+  }
 
-  .grid { position: relative; display: grid; gap: 8px; }
+  .grid { position: relative; display: grid; gap: 9px; }
   .grid.old { grid-template-columns: repeat(7, 1fr); }
   .grid.new { grid-template-columns: repeat(5, 1fr); }
 
   .card {
     position: relative;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(16, 22, 48, 0.72);
-    box-shadow: 0 4px 14px rgba(0, 0, 30, 0.45);
+    border: 1px solid rgba(84, 126, 158, 0.28);
+    background: var(--glass-hi);
+    box-shadow: 0 5px 14px rgba(30, 56, 78, 0.10), inset 0 1px 0 #ffffff;
   }
-  .thumb { position: relative; aspect-ratio: 1 / 1; background: rgba(28, 34, 66, 0.9); }
+  .thumb { position: relative; aspect-ratio: 1 / 1; background: #e3edf3; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb .blank {
     width: 100%; height: 100%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 11px; letter-spacing: 0.12em; color: rgba(190, 205, 250, 0.55);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-muted);
     padding: 6px; text-align: center; word-break: break-all;
   }
   .rate {
     position: absolute; top: 5px; left: 5px;
-    font-size: 11px; letter-spacing: 0.04em;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
     padding: 1px 6px; border-radius: 999px;
-    background: rgba(8, 12, 30, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(84, 126, 158, 0.35);
+    box-shadow: 0 2px 6px rgba(20, 40, 60, 0.18);
   }
-  .rate.apex  { color: #fff5b8; border-color: rgba(255, 235, 140, 0.85); box-shadow: 0 0 12px rgba(255, 220, 120, 0.55); }
-  .rate.sssp  { color: #ffe9a8; }
-  .rate.sss   { color: #ffd6a5; }
-  .rate.ssp   { color: #c9e4ff; }
-  .rate.ss    { color: #b9d4ff; }
-  .rate.sp    { color: #a8e6ff; }
-  .rate.s     { color: #b6f2c8; }
-  .rate.aaa   { color: #cfe6b6; }
-  .rate.a     { color: #e6e6b6; }
-  .rate.other { color: #d8d8e8; }
+  .rate.apex  { color: #9c5b00; background: #fff7d6; border-color: #d99b26; }
+  .rate.sssp  { color: #9e5f08; background: #fff9e6; border-color: #d4a038; }
+  .rate.sss   { color: #a65712; }
+  .rate.ssp   { color: #2b5c96; }
+  .rate.ss    { color: #36649c; }
+  .rate.sp    { color: #1c7682; }
+  .rate.s     { color: #1e7347; }
+  .rate.aaa   { color: #3d6e34; }
+  .rate.a     { color: #66632a; }
+  .rate.other { color: #515d6b; }
+
   .type {
     position: absolute; top: 5px; right: 5px;
-    font-size: 10px; letter-spacing: 0.04em;
-    padding: 1px 5px; border-radius: 4px;
-    background: rgba(8, 12, 30, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    color: rgba(220, 230, 255, 0.9);
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 1px 5px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid rgba(78, 121, 167, 0.35);
+    color: var(--accent);
   }
-  .type.dx { color: #ffd9a8; border-color: rgba(255, 200, 140, 0.6); }
+  .type.dx { color: #a85c10; background: #fff6e6; border-color: rgba(196, 128, 36, 0.45); }
   .badge {
     position: absolute; bottom: 5px; right: 5px;
-    font-size: 10px; letter-spacing: 0.04em;
-    padding: 1px 5px; border-radius: 4px;
-    background: rgba(255, 240, 170, 0.92);
-    color: rgba(40, 30, 0, 0.92);
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em;
+    padding: 1px 6px; border-radius: 5px;
+    background: #ffe8a3;
+    border: 1px solid #d49c24;
+    color: #5c3a00;
   }
-  .meta { padding: 5px 7px 6px; }
-  .title { font-size: 12px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row { margin-top: 3px; display: flex; align-items: center; gap: 6px; font-size: 11px; }
-  .lv {
-    flex: none; padding: 0 5px; border-radius: 4px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-  }
-  .lv.basic    { color: #9fe6a0; border-color: rgba(160, 230, 160, 0.45); }
-  .lv.advanced { color: #ffd59a; border-color: rgba(255, 210, 150, 0.45); }
-  .lv.expert   { color: #ff9f9f; border-color: rgba(255, 160, 160, 0.45); }
-  .lv.master   { color: #e0b0ff; border-color: rgba(220, 175, 255, 0.45); }
-  .lv.remaster { color: #f2f2ff; border-color: rgba(255, 255, 255, 0.55); }
-  .ach { color: rgba(240, 245, 255, 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ra { margin-left: auto; flex: none; color: rgba(255, 226, 185, 0.95); }
 
-  footer { position: relative; margin-top: 14px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 0.14em; color: rgba(200, 212, 250, 0.72); }
-  footer .heart { color: rgba(255, 190, 220, 0.9); }
+  .meta { padding: 6px 7px 7px; }
+  .title { font-size: 11.5px; font-weight: 700; line-height: 1.25; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row { margin-top: 4px; display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .lv {
+    flex: none; padding: 0 5px; border-radius: 5px;
+    font-weight: 700;
+    background: #eef3f7;
+    border: 1px solid #c5d5e2;
+    color: var(--ink-soft);
+  }
+  .lv.basic    { color: #1d6f38; background: #e8f7ed; border-color: #9ad4ad; }
+  .lv.advanced { color: #9a5d07; background: #fef5e4; border-color: #e3bf7c; }
+  .lv.expert   { color: #b52b45; background: #fdecef; border-color: #e5a1af; }
+  .lv.master   { color: #6d32a8; background: #f3ebfc; border-color: #c5a3e8; }
+  .lv.remaster { color: #43536b; background: #eef1f8; border-color: #a9b8cf; }
+  .ach { color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+  .ra { margin-left: auto; flex: none; font-weight: 800; color: var(--accent); }
+
+  /* 7 列旧谱紧凑适配，保证 100.xxxx% 完整展示不截断 */
+  .grid.old .meta { padding: 5px 5px 6px; }
+  .grid.old .title { font-size: 11px; }
+  .grid.old .row { gap: 3px; font-size: 9.8px; letter-spacing: -0.02em; }
+  .grid.old .lv { padding: 0 4px; font-size: 9.2px; }
+  .grid.old .ach { font-size: 9.6px; }
+  .grid.old .ra { font-size: 9.8px; }
+
+  footer {
+    position: relative;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    color: var(--ink-soft);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+  }
+  footer .heart { color: var(--rose); }
 </style>
 </head>
 <body>
@@ -142,7 +242,7 @@
     <header>
       {% if logo_available %}<div class="logo-card"><img src="{{ asset_base }}/logo.svg" alt="直流会馆"></div>{% endif %}
       <div class="who">
-        <div class="kicker">BEST 50 · 直流会馆</div>
+        <div class="kicker">BEST 50 · 直流会馆 · 宵崎奏</div>
         <h1>{{ name|e }}</h1>
         <div class="sub">查分器 ID {{ username|e }}{% if display_name and display_name != name %} · 群名片 {{ display_name|e }}{% endif %}</div>
       </div>
@@ -153,13 +253,13 @@
       </div>
     </header>
 
-    <div class="headline">
-      <span class="tag">旧谱 BEST 35</span>
+    <div class="headline old">
+      <span class="tag">♪ 旧谱 BEST 35</span>
       <span class="sum">合计 {{ old_sum }}（{{ old_count }} 张）</span>
     </div>
     <div class="grid old">
       {% for c in old %}
-      <div class="card">
+      <article class="card">
         <div class="thumb">
           {% if c.cover %}<img src="{{ c.cover }}" alt="">{% else %}<div class="blank">{{ c.level }}{{ c.label|e }}</div>{% endif %}
           {% if c.rate_label %}<span class="rate {{ c.rate_class }}">{{ c.rate_label|e }}</span>{% endif %}
@@ -174,17 +274,17 @@
             <span class="ra">+{{ c.ra }}</span>
           </div>
         </div>
-      </div>
+      </article>
       {% endfor %}
     </div>
 
-    <div class="headline">
-      <span class="tag">新谱 BEST 15</span>
+    <div class="headline new">
+      <span class="tag">✧ 新谱 BEST 15</span>
       <span class="sum">合计 {{ new_sum }}（{{ new_count }} 张）</span>
     </div>
     <div class="grid new">
       {% for c in new %}
-      <div class="card">
+      <article class="card">
         <div class="thumb">
           {% if c.cover %}<img src="{{ c.cover }}" alt="">{% else %}<div class="blank">{{ c.level }}{{ c.label|e }}</div>{% endif %}
           {% if c.rate_label %}<span class="rate {{ c.rate_class }}">{{ c.rate_label|e }}</span>{% endif %}
@@ -199,7 +299,7 @@
             <span class="ra">+{{ c.ra }}</span>
           </div>
         </div>
-      </div>
+      </article>
       {% endfor %}
     </div>
 

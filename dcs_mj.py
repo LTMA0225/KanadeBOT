@@ -55,7 +55,7 @@ async def download_sticker(url: str, data_dir: Path, index: int) -> Optional[Pat
     try:
         data_dir.mkdir(parents=True, exist_ok=True)
         timeout = aiohttp.ClientTimeout(total=15)
-        async with aiohttp.ClientSession(timeout=timeout) as session:
+        async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as session:
             async with session.get(url, headers={"User-Agent": "Mozilla/5.0"}) as resp:
                 if resp.status != 200:
                     return None

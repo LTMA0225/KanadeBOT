@@ -20,8 +20,8 @@ const SEARCH_ICO = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="cur
 
 const state = {
   tab: "overview",
-  theme: "dark",
-  userPinnedTheme: false,
+  theme: "light",
+  userPinnedTheme: true,
   connected: false,
   cache: {},
   selectedPlayer: null,
@@ -58,11 +58,11 @@ function toast(msg, isErr = false) {
 }
 
 function setTheme(mode, pinned = false) {
-  state.theme = mode === "light" ? "light" : "dark";
+  state.theme = mode === "dark" ? "dark" : "light";
   if (pinned) state.userPinnedTheme = true;
   document.documentElement.setAttribute("data-theme", state.theme);
   const btn = document.getElementById("btnTheme");
-  if (btn) btn.textContent = state.theme === "dark" ? "纸白" : "蓝图暗";
+  if (btn) btn.textContent = state.theme === "dark" ? "晨光浅" : "25时暗";
 }
 
 async function callTool(name, args = {}) {

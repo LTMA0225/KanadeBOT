@@ -103,7 +103,7 @@ async def site_login(
     login_url = route.origin + "/api/login"
     try:
         timeout_cfg = aiohttp.ClientTimeout(total=max(3, int(timeout)))
-        async with aiohttp.ClientSession(timeout=timeout_cfg) as session:
+        async with aiohttp.ClientSession(timeout=timeout_cfg, trust_env=False) as session:
             async with _request(
                 session,
                 "POST",
@@ -174,7 +174,7 @@ async def _fetch_html(
     current = route.url
     try:
         timeout_cfg = aiohttp.ClientTimeout(total=max(3, int(timeout)))
-        async with aiohttp.ClientSession(timeout=timeout_cfg) as session:
+        async with aiohttp.ClientSession(timeout=timeout_cfg, trust_env=False) as session:
             for _ in range(_MAX_REDIRECTS + 1):
                 async with _request(session, "GET", current, route.connect_ip, headers=headers) as resp:
                     if resp.status in (301, 302, 303, 307, 308):

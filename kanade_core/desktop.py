@@ -39,9 +39,19 @@ def _python() -> Path:
     return Path(sys.executable)
 
 
+def _no_proxy_env() -> dict[str, str]:
+    env = dict(os.environ)
+    for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
+        env.pop(k, None)
+    env["NO_PROXY"] = "*"
+    env["no_proxy"] = "*"
+    return env
+
+
 def _health(port: int) -> dict | None:
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=2) as resp:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://127.0.0.1:{port}/api/health", timeout=2) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except Exception:
         return None
@@ -79,10 +89,10 @@ def _edge() -> Path | None:
 class Desktop(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("❯ Kanade Core · control")
+        self.title("♪ Kanade Core · 宵崎奏浅色控制台")
         self.geometry("820x640")
         self.minsize(720, 560)
-        self.configure(bg="#0a0a0a")
+        self.configure(bg="#f3f7fa")
         self.proc: subprocess.Popen | None = None
         self.port = tk.IntVar(value=DEFAULT_PORT)
         self.auto_open = tk.BooleanVar(value=True)
@@ -97,22 +107,22 @@ class Desktop(tk.Tk):
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("TFrame", background="#0a0a0a")
-        style.configure("TLabel", background="#0a0a0a", foreground="#cfcac2", font=("Cascadia Code", 10))
-        style.configure("Title.TLabel", font=("Cascadia Code", 20, "bold"), foreground="#d97757")
-        style.configure("Sub.TLabel", foreground="#6b6b6b", font=("Cascadia Code", 9))
-        style.configure("TButton", font=("Cascadia Code", 10), padding=7, background="#101010", foreground="#e8e4dd")
-        style.map("TButton", background=[("active", "#2a1a13")], foreground=[("active", "#f0926e")])
+        style.configure("TFrame", background="#f3f7fa")
+        style.configure("TLabel", background="#f3f7fa", foreground="#2c3e50", font=("Microsoft YaHei UI", 10))
+        style.configure("Title.TLabel", font=("Cascadia Code", 20, "bold"), foreground="#4e79a7")
+        style.configure("Sub.TLabel", foreground="#52687d", font=("Microsoft YaHei UI", 9))
+        style.configure("TButton", font=("Microsoft YaHei UI", 10), padding=7, background="#ffffff", foreground="#1b2836")
+        style.map("TButton", background=[("active", "#e4eef6")], foreground=[("active", "#3a6390")])
 
         outer = ttk.Frame(self, padding=22)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="❯ KANADE CORE", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(outer, text="宵崎奏 · 音游窝 · local bot console", style="Sub.TLabel").pack(anchor="w", pady=(2, 16))
+        ttk.Label(outer, text="♪ KANADE CORE", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(outer, text="宵崎奏 · 晨光音盒浅色控制台", style="Sub.TLabel").pack(anchor="w", pady=(2, 16))
 
-        status_card = tk.Frame(outer, bg="#101010", highlightbackground="#252525", highlightthickness=1)
+        status_card = tk.Frame(outer, bg="#ffffff", highlightbackground="#c5d5e2", highlightthickness=1)
         status_card.pack(fill="x", pady=(0, 14))
-        tk.Label(status_card, text="⏺", bg="#101010", fg="#7ee787", font=("Cascadia Code", 14)).pack(side="left", padx=(14, 8), pady=12)
-        tk.Label(status_card, textvariable=self.status, bg="#101010", fg="#e8e4dd", font=("Cascadia Code", 10), anchor="w").pack(side="left", fill="x", expand=True, pady=12)
+        tk.Label(status_card, text="⏺", bg="#ffffff", fg="#248290", font=("Cascadia Code", 14)).pack(side="left", padx=(14, 8), pady=12)
+        tk.Label(status_card, textvariable=self.status, bg="#ffffff", fg="#1b2836", font=("Microsoft YaHei UI", 10), anchor="w").pack(side="left", fill="x", expand=True, pady=12)
 
         row = ttk.Frame(outer)
         row.pack(fill="x", pady=(0, 10))
@@ -123,18 +133,19 @@ class Desktop(tk.Tk):
         buttons = ttk.Frame(outer)
         buttons.pack(fill="x", pady=(4, 12))
         for text, command in (
-            ("❯ 启动后端", self.start_backend),
-            ("❯ 停止后端", self.stop_backend),
-            ("❯ 重载 OneBot", self.reload_onebot),
-            ("❯ 打开控制台", self.open_dashboard),
-            ("❯ 立即备份", self.backup),
-            ("❯ 导入 AstrBot", self.import_astrbot),
-            ("❯ 打开日志", self.open_logs),
+            ("♪ 启动后端", self.start_backend),
+            ("■ 停止后端", self.stop_backend),
+            ("↻ 重载 OneBot", self.reload_onebot),
+            ("✧ 打开控制台", self.open_dashboard),
+            ("↓ 立即备份", self.backup),
+            ("⇄ 导入 AstrBot", self.import_astrbot),
+            ("☰ 打开日志", self.open_logs),
         ):
             ttk.Button(buttons, text=text, command=command).pack(side="left", padx=(0, 8))
 
         ttk.Label(outer, text="运行记录", style="Sub.TLabel").pack(anchor="w", pady=(8, 4))
-        self.log = tk.Text(outer, height=12, bg="#080808", fg="#cfcac2", insertbackground="#d97757",
+        self.log = tk.Text(outer, height=12, bg="#ffffff", fg="#1e2d3b", insertbackground="#4e79a7",
+                           highlightbackground="#c5d5e2", highlightthickness=1,
                            relief="flat", font=("Consolas", 9), padx=12, pady=10)
         self.log.pack(fill="both", expand=True)
         self.write("Kanade Core 桌面控制台已就绪。")
@@ -169,7 +180,7 @@ class Desktop(tk.Tk):
         try:
             self.proc = subprocess.Popen(
                 [str(py), "-B", "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(self.port.get())],
-                cwd=str(ROOT), stdout=out, stderr=out, creationflags=creation,
+                cwd=str(ROOT), stdout=out, stderr=out, creationflags=creation, env=_no_proxy_env(),
             )
         except Exception as exc:
             messagebox.showerror("启动失败", repr(exc))
@@ -225,7 +236,8 @@ class Desktop(tk.Tk):
             req = urllib.request.Request(
                 f"http://127.0.0.1:{port}/api/onebot/reload", method="POST"
             )
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(req, timeout=15) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             self.after(0, lambda: self.write(f"OneBot 重载请求：{data.get('action')}"))
         except Exception as exc:

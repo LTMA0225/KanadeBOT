@@ -200,7 +200,7 @@ async def _vchart_views(api_key: str = "") -> dict:
     import aiohttp
 
     try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25), headers=headers) as session:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25), headers=headers, trust_env=False) as session:
             for page in range(1, 13):
                 url = f"https://v.wmc.pub/api/v1/charts?limit=50&page={page}&sort=views"
                 async with session.get(url) as resp:
@@ -249,6 +249,7 @@ class DcsWhosinPlugin(Star):
         self._presence: dict[str, dict] = {}
         self._presence_ready = False
         self._presence_fail_streak = 0
+        self._status_fail_streak = 0
         self._flap: dict[str, tuple[str, float]] = {}
         self._presence_pending: dict[str, dict] = {}
         self._site_bookings: list[dict] = []
@@ -355,7 +356,7 @@ class DcsWhosinPlugin(Star):
         try:
             await pip_installer.install(requirements_path=str(self.plugin_dir / "requirements.txt"))
         except Exception as exc:
-            logger.warning(f"[dcs_whosin] 渲染依赖安装失败：{exc}；可在 AstrBot 插件页手动安装依赖。")
+            logger.warning(f"[dcs_whosin] 渲染依赖安装失败：{exc!r}；可在 AstrBot 插件页手动安装依赖。")
             return
         importlib.invalidate_caches()
         logger.info("[dcs_whosin] 图片渲染依赖安装完成，下一次查询起恢复出图。")
@@ -398,7 +399,7 @@ class DcsWhosinPlugin(Star):
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.warning(f"[dcs_whosin] 状态推送异常：{exc}")
+                logger.warning(f"[dcs_whosin] 状态推送异常：{exc!r}")
             interval = int(self.config.get("status_push_interval_seconds", 600) or 600)
             await asyncio.sleep(max(interval, 60))
 
@@ -408,13 +409,19 @@ class DcsWhosinPlugin(Star):
         healthy = users is not None
         err_detail = ""
         if healthy:
+            if self._status_fail_streak > 0:
+                logger.info(f"[dcs_whosin] 状态检查已恢复正常（此前连续失败 {self._status_fail_streak} 次）")
+                self._status_fail_streak = 0
             players = [u for u in users if u.get("role") == "player"]
             others = [u for u in users if u.get("role") in ("staff", "admin")]
             venue_line = f"在店：{len(users)} 人（玩家 {len(players)} / 管理 {len(others)}）"
         else:
+            self._status_fail_streak += 1
             err_detail = f"{err.get('error')} {err.get('message') or ''}".strip()
             venue_line = "站点：异常（接口访问失败）"
-            logger.warning(f"[dcs_whosin] 状态检查失败：{err_detail or '未知原因'}")
+            if self._status_fail_streak == 1 or self._status_fail_streak % 6 == 0:
+                extra = f"（已连续失败 {self._status_fail_streak} 次，期间省略重复日志）" if self._status_fail_streak > 1 else ""
+                logger.warning(f"[dcs_whosin] 状态检查失败：{err_detail or '未知原因'}{extra}")
 
         event_name = None
         if mode == "interval":
@@ -455,7 +462,7 @@ class DcsWhosinPlugin(Star):
                 if not ok:
                     logger.warning(f"[dcs_whosin] 状态推送目标不存在：{target}")
             except Exception as exc:
-                logger.warning(f"[dcs_whosin] 状态推送失败（{target}）：{exc}")
+                logger.warning(f"[dcs_whosin] 状态推送失败（{target}）：{exc!r}")
 
     @filter.command("j")
     async def query_whosin(self, event: AstrMessageEvent):
@@ -1312,7 +1319,9 @@ class DcsWhosinPlugin(Star):
         sender_name = str(event.get_sender_name() or "").strip()
         bot = getattr(event, "bot", None)
         group_id = str(event.get_group_id() or "").strip()
-        if not self._group_roles_loaded and bot is not None and group_id.isdigit():
+        primary_groups = _as_list(self.config.get("allowed_groups"))
+        primary_group = primary_groups[0] if primary_groups else ""
+        if not self._group_roles_loaded and bot is not None and group_id.isdigit() and (not primary_group or group_id == primary_group):
             try:
                 members = await bot.call_action("get_group_member_list", group_id=int(group_id))
                 if isinstance(members, list) and members:

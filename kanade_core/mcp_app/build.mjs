@@ -17,8 +17,17 @@ const built = await esbuild.build({
 });
 
 const jsCode = built.outputFiles[0].text;
-const cssCode = fs.readFileSync(path.join(__dirname, "src", "styles.css"), "utf-8");
+let cssCode = fs.readFileSync(path.join(__dirname, "src", "styles.css"), "utf-8");
 const template = fs.readFileSync(path.join(__dirname, "src", "template.html"), "utf-8");
+
+// Inline the unified Kanade light artwork as a data URI so the single-file MCP App works 100% offline
+const bgFile = path.join(__dirname, "src", "kanade-bg.webp");
+let bgDataUri = "";
+if (fs.existsSync(bgFile)) {
+  const b64 = fs.readFileSync(bgFile).toString("base64");
+  bgDataUri = `url("data:image/webp;base64,${b64}")`;
+}
+cssCode = cssCode.replace("/*__KANADE_BG_URI__*/", () => bgDataUri || "none");
 
 const singleHtml = template
   .replace("/*__INLINE_CSS__*/", () => cssCode)

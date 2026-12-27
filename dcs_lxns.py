@@ -25,7 +25,7 @@ async def _get_json(path: str, total: int = 25):
     url = BASE + path
     try:
         async with aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=total), headers=HEADERS
+            timeout=aiohttp.ClientTimeout(total=total), headers=HEADERS, trust_env=False
         ) as session:
             async with session.get(url) as resp:
                 if resp.status != 200:

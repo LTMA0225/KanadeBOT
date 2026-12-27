@@ -298,8 +298,7 @@ class _CoverLoader:
                         "User-Agent": _HEADERS["User-Agent"],
                         "Referer": "https://maimai.lxns.net/",
                     },
-                    connector=connector,
-                ) as session:
+                    connector=connector, trust_env=False) as session:
                     await self._ensure_map(session)
                     # 先抓几张把 DNS/TLS 连接热起来，后面并发才快
                     head = todo[: self.PRIME_COUNT]
@@ -348,8 +347,7 @@ class _CoverLoader:
         try:
             async with aiohttp.ClientSession(
                 timeout=aiohttp.ClientTimeout(total=30, connect=10),
-                headers=self._HEADERS,
-            ) as session:
+                headers=self._HEADERS, trust_env=False) as session:
                 await self._ensure_map(session)
                 for key, chart, sid in items:
                     if self._cache.get(key):
@@ -421,7 +419,7 @@ async def fetch_player_data(username: str = "", qq: str = "") -> Dict[str, Any]:
         body["qq"] = qq
     try:
         async with aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=20), headers=_HEADERS
+            timeout=aiohttp.ClientTimeout(total=20), headers=_HEADERS, trust_env=False
         ) as session:
             async with session.post(B50_API_URL, json=body) as resp:
                 if resp.status == 403:

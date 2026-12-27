@@ -13,14 +13,16 @@ _FONT_PLAY = _ASSETS / "ZCOOLKuaiLe-Regular.ttf"
 _FONT_FALLBACK = r"C:\Windows\Fonts\msyh.ttc"
 _FONT_FALLBACK_BOLD = r"C:\Windows\Fonts\msyhbd.ttc"
 
+# 统一 UI 主题：宵崎奏 · 晨光音盒浅色（Kanade Gentle Tone Light）
 WIDTH, HEIGHT = 1600, 900
-INK = (24, 20, 30, 255)
-INK_SOFT = (58, 54, 66, 230)
-WHITE = (250, 249, 252, 255)
-PINK = (238, 138, 182, 255)
-CYAN = (112, 214, 232, 255)
-MUTED = (218, 220, 230, 210)
-SOFT = (234, 233, 239, 235)
+INK = (27, 40, 54, 255)
+INK_SOFT = (54, 73, 92, 245)
+MUTED = (86, 108, 128, 240)
+ACCENT = (78, 121, 167, 255)
+TEAL = (46, 139, 153, 255)
+ROSE = (200, 109, 142, 255)
+WHITE = (255, 255, 255, 255)
+MIST = (244, 248, 251, 255)
 
 try:
     from fontTools.ttLib import TTFont
@@ -56,117 +58,178 @@ def _minutes(entered_ms: int) -> str:
     return str(max(0, math.ceil(delta / 60000)))
 
 
-def _shade(mask: Image.Image, base: Image.Image) -> Image.Image:
-    black = Image.new("RGBA", base.size, (5, 6, 11, 255))
-    return Image.composite(black, base, mask)
+def _veil(mask: Image.Image, base: Image.Image) -> Image.Image:
+    mist = Image.new("RGBA", base.size, MIST)
+    return Image.composite(mist, base, mask)
 
 
 def _background() -> Image.Image:
     try:
-        src = Image.open(_BG).convert("RGB")
-        base = ImageOps.fit(src, (WIDTH, HEIGHT), method=Image.LANCZOS, centering=(0.42, 0.45)).convert("RGBA")
+        with Image.open(_BG) as raw:
+            src = raw.convert("RGB")
+        # 让宵崎奏与音盒完整呈现在右侧视觉焦点，左侧作为清新明亮的留白卡片区
+        base = ImageOps.fit(src, (WIDTH, HEIGHT), method=Image.LANCZOS, centering=(0.24, 0.28)).convert("RGBA")
     except Exception:
-        base = Image.new("RGBA", (WIDTH, HEIGHT), (12, 18, 30, 255))
+        base = Image.new("RGBA", (WIDTH, HEIGHT), MIST)
+
     left = Image.new("L", (WIDTH, 1))
     for x in range(WIDTH):
         t = x / (WIDTH - 1)
-        left.putpixel((x, 0), int(160 * max(0.0, 1 - t / 0.55)))
+        left.putpixel((x, 0), int(168 * max(0.0, 1 - t / 0.62)))
     left = left.resize((WIDTH, HEIGHT))
-    top = Image.new("L", (1, HEIGHT))
-    for y in range(HEIGHT):
-        t = y / (HEIGHT - 1)
-        top.putpixel((0, y), int(130 * max(0.0, 1 - t / 0.34)))
-    top = top.resize((WIDTH, HEIGHT))
+
     bottom = Image.new("L", (1, HEIGHT))
     for y in range(HEIGHT):
         t = y / (HEIGHT - 1)
-        bottom.putpixel((0, y), int(120 * max(0.0, (t - 0.62) / 0.38)))
+        bottom.putpixel((0, y), int(130 * max(0.0, (t - 0.78) / 0.22)))
     bottom = bottom.resize((WIDTH, HEIGHT))
-    mask = ImageChops.lighter(ImageChops.lighter(left, top), bottom)
-    return _shade(mask, base)
+
+    mask = ImageChops.lighter(left, bottom)
+    return _veil(mask, base)
 
 
-def _acrylic(base: Image.Image, box: tuple[int, int, int, int], radius: int = 22) -> None:
+def _acrylic(base: Image.Image, box: tuple[int, int, int, int], radius: int = 20, bar_color=ACCENT) -> None:
     x0, y0, x1, y1 = box
-    d = ImageDraw.Draw(base)
-    d.rounded_rectangle([x0 + 6, y0 + 10, x1 + 6, y1 + 10], radius=radius, fill=(0, 0, 0, 78))
+    # 1. 真正的羽化半透明阴影（通过独立 RGBA 图层合成，避免 ImageDraw 覆盖通道）
+    pad = 26
+    sx0, sy0 = max(0, x0 - pad), max(0, y0 - pad)
+    sx1, sy1 = min(base.width, x1 + pad), min(base.height, y1 + pad)
+    shadow_layer = Image.new("RGBA", (sx1 - sx0, sy1 - sy0), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow_layer)
+    sd.rounded_rectangle(
+        [x0 - sx0 + 2, y0 - sy0 + 7, x1 - sx0 + 2, y1 - sy0 + 7],
+        radius=radius,
+        fill=(32, 58, 82, 42),
+    )
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(10))
+    bg_region = base.crop((sx0, sy0, sx1, sy1))
+    base.paste(Image.alpha_composite(bg_region, shadow_layer), (sx0, sy0))
+
+    # 2. 毛玻璃卡片填充（高斯模糊 + 珠光纯白叠层）
     crop = base.crop(box).filter(ImageFilter.GaussianBlur(16))
-    tint = Image.new("RGBA", crop.size, (14, 16, 22, 126))
+    tint = Image.new("RGBA", crop.size, (255, 255, 255, 214))
     glass = Image.alpha_composite(crop, tint)
+
+    # 3. 细腻半透明描边与内高光（使用 RGBA overlay 正常 alpha 混合）
+    overlay = Image.new("RGBA", crop.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    w, h = crop.size
+    od.rounded_rectangle([0, 0, w - 1, h - 1], radius=radius, outline=(84, 126, 158, 92), width=2)
+    od.rounded_rectangle([2, 2, w - 3, h - 3], radius=max(4, radius - 2), outline=(255, 255, 255, 225), width=1)
+    od.rounded_rectangle([12, 16, 17, h - 16], radius=3, fill=bar_color)
+    glass = Image.alpha_composite(glass, overlay)
+
     mask = Image.new("L", crop.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, crop.size[0] - 1, crop.size[1] - 1], radius=radius, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=radius, fill=255)
     base.paste(glass, (x0, y0), mask)
-    d.rounded_rectangle(box, radius=radius, outline=(255, 255, 255, 172), width=2)
-    d.rounded_rectangle([x0 + 3, y0 + 3, x1 - 3, y1 - 3], radius=max(4, radius - 3), outline=(255, 255, 255, 50), width=1)
-    d.rounded_rectangle([x0 + 9, y0 + 16, x0 + 12, y1 - 16], radius=2, fill=PINK)
 
 
-def _text(d: ImageDraw.ImageDraw, xy, text: str, size: int, fill, anchor="la", shadow=True):
+def _draw_circle_badge(base: Image.Image, cx: int, cy: int, r: int, label: str, fill_rgba, stroke_rgba, text_rgba, font_size: int = 17):
+    overlay = Image.new("RGBA", (r * 2 + 4, r * 2 + 4), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.ellipse([2, 2, r * 2 + 2, r * 2 + 2], fill=fill_rgba, outline=stroke_rgba, width=2)
+    font = _font_for(label, font_size)
+    od.text((r + 2, r + 2), label, font=font, fill=text_rgba, anchor="mm")
+    box = (cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2)
+    region = base.crop(box)
+    base.paste(Image.alpha_composite(region, overlay), (box[0], box[1]))
+
+
+def _text(base: Image.Image, xy, text: str, size: int, fill, anchor="la", halo=False):
+    d = ImageDraw.Draw(base, "RGBA")
     font = _font_for(text, size)
-    if shadow:
-        d.text((xy[0] + 2, xy[1] + 3), text, font=font, fill=(0, 0, 0, 120), anchor=anchor)
+    if halo:
+        d.text((xy[0], xy[1] + 1), text, font=font, fill=(255, 255, 255, 200), anchor=anchor)
     d.text(xy, text, font=font, fill=fill, anchor=anchor)
 
 
 def render_present_card(users: list[dict], output: Path, prefix: str = "【Kanade】") -> Path:
     img = _background()
-    d = ImageDraw.Draw(img)
 
     players = [u for u in users if str(u.get("role")) == "player"]
     staff = [u for u in users if str(u.get("role")) in ("staff", "admin")]
     staff.sort(key=lambda u: 0 if u.get("role") == "admin" else 1)
 
     now = datetime.now()
-    _text(d, (66, 52), "音游窝 · WHOSIN", 24, PINK)
-    _text(d, (62, 88), "在店", 78, WHITE)
-    _text(d, (68, 186), "KANADE CORE / PRESENT", 15, CYAN)
-    _text(d, (68, 212), f"{now:%Y-%m-%d   %H:%M}", 21, MUTED)
-    _text(d, (68, 248), "在店玩家", 23, WHITE)
-    _text(d, (68 + 96, 244), str(len(players)), 29, PINK)
+    # 左侧信息主栏（x=48..856），完整保留右侧（x=880..1550）展示宵崎奏与晨光音盒
+    col_x0, col_x1 = 48, 846
 
-    x0, x1 = 600, 1540
-    cols = 1
-    gap, pad = 8, 8
-    height = 78
-    column_w = x1 - x0
-    name_size = 32
-    name_cap = 14
-    y = 286
+    # 顶部主标题卡片
+    _acrylic(img, (col_x0, 42, col_x1, 206), 24, bar_color=TEAL)
+    _text(img, (col_x0 + 34, 62), "音游窝 · 宵崎奏浅色一览", 19, TEAL)
+    _text(img, (col_x0 + 32, 92), "在店一览", 52, INK)
+    _text(img, (col_x0 + 36, 162), f"KANADE CORE / GENTLE TONE   ·   {now:%Y-%m-%d  %H:%M}", 16, MUTED)
+
+    # 右侧在店人数统计徽章（内嵌在标题卡片右侧）
+    _draw_circle_badge(
+        img,
+        col_x1 - 74,
+        124,
+        42,
+        str(len(players)),
+        fill_rgba=(46, 139, 153, 28),
+        stroke_rgba=(46, 139, 153, 150),
+        text_rgba=TEAL,
+        font_size=30,
+    )
+    _text(img, (col_x1 - 134, 102), "在店玩家", 16, MUTED, anchor="ra")
+    _text(img, (col_x1 - 134, 128), "PLAYERS", 14, ACCENT, anchor="ra")
+
+    # 玩家列表（单列 / 双列自适应，始终保持在左半画幅，绝不遮挡奏宝正脸）
+    list_y = 228
     if not players:
-        _acrylic(img, (x0, y, x1, y + 120), 24)
-        _text(d, ((x0 + x1) // 2, y + 42), "店内暂时没有玩家", 40, WHITE, "mm")
-        _text(d, ((x0 + x1) // 2, y + 84), "快来吧唧！", 23, MUTED, "mm")
-        y += 146
+        _acrylic(img, (col_x0, list_y, col_x1, list_y + 132), 22, bar_color=ROSE)
+        _text(img, ((col_x0 + col_x1) // 2, list_y + 46), "店内暂时没有玩家", 34, INK, "mm")
+        _text(img, ((col_x0 + col_x1) // 2, list_y + 92), "欢迎过来一起打音游", 20, ACCENT, "mm")
     else:
-        for idx, user in enumerate(players[:6]):
+        shown = players[:8]
+        cols = 2 if len(shown) > 4 else 1
+        gap_x, gap_y = 14, 12
+        row_h = 84 if cols == 1 else 96
+        card_w = (col_x1 - col_x0 - gap_x * (cols - 1)) // cols
+        name_cap = 14 if cols == 1 else 9
+        name_size = 28 if cols == 1 else 25
+        for idx, user in enumerate(shown):
             row, col = divmod(idx, cols)
-            bx0 = x0 + col * (column_w + gap)
-            by0 = y + row * (height + pad)
-            bx1 = bx0 + column_w
-            box = (bx0, by0, bx1, by0 + height)
-            _acrylic(img, box, 22)
-            d.ellipse([bx0 + 18, by0 + 29, bx0 + 54, by0 + 65], fill=(255, 255, 255, 26), outline=PINK, width=2)
-            _text(d, (bx0 + 36, by0 + 47), str(idx + 1), 19, PINK, "mm")
+            bx0 = col_x0 + col * (card_w + gap_x)
+            by0 = list_y + row * (row_h + gap_y)
+            bx1 = bx0 + card_w
+            by1 = by0 + row_h
+            _acrylic(img, (bx0, by0, bx1, by1), 18, bar_color=ACCENT)
+            _draw_circle_badge(
+                img,
+                bx0 + 48,
+                (by0 + by1) // 2,
+                19,
+                str(idx + 1),
+                fill_rgba=(78, 121, 167, 26),
+                stroke_rgba=(78, 121, 167, 130),
+                text_rgba=ACCENT,
+            )
             name = str(user.get("name") or "群友")[:name_cap]
-            _text(d, (bx0 + 70, by0 + 11), name, name_size, WHITE)
-            _text(d, (bx0 + 70, by0 + 52), f"已游玩 {_minutes(int(user.get('entered_ms') or 0))} 分钟", 20, (240, 239, 245, 240))
-            role = str(user.get("role") or "")
-            if role in ("staff", "admin"):
-                label = "ADMIN" if role == "admin" else "STAFF"
-                _text(d, (box[2] - 18, by0 + 26), label, 14, CYAN, "ra")
-        if len(players) > 6:
-            rows = (min(len(players), 6) + cols - 1) // cols
-            _text(d, (x0, y + rows * (height + pad) + 4), f"另有 {len(players) - 6} 位玩家未展示", 19, MUTED)
+            _text(img, (bx0 + 80, by0 + 16), name, name_size, INK)
+            _text(img, (bx0 + 80, by0 + 52), f"已游玩 {_minutes(int(user.get('entered_ms') or 0))} 分钟", 17, MUTED)
+        if len(players) > len(shown):
+            rows = (len(shown) + cols - 1) // cols
+            _text(img, (col_x0 + 10, list_y + rows * (row_h + gap_y) + 4), f"另有 {len(players) - len(shown)} 位玩家在店中", 17, INK_SOFT, halo=True)
 
+    # 左下角 Staff 卡片
     if staff:
-        box = (66, 690, 556, 780)
-        _acrylic(img, box, 20)
-        _text(d, (88, 704), "STAFF / 管理", 17, CYAN)
-        names = "、".join(str(u.get("name") or "群友")[:8] for u in staff[:4])
-        _text(d, (88, 734), names, 23, WHITE)
+        _acrylic(img, (col_x0, 718, col_x1, 804), 20, bar_color=ROSE)
+        _text(img, (col_x0 + 34, 732), "STAFF / 管理在店", 16, ROSE)
+        names = "、".join(str(u.get("name") or "群友")[:10] for u in staff[:5])
+        _text(img, (col_x0 + 34, 758), names, 22, INK)
 
-    d.line([(68, 828), (WIDTH - 68, 828)], fill=(255, 255, 255, 70), width=1)
-    _text(d, (68, 840), f"{prefix}  数据来自会馆 Bot API · 本机生成", 16, MUTED, shadow=False)
+    # 右下角精致署名胶囊（不遮挡主体）
+    _acrylic(img, (1126, 742, 1552, 804), 20, bar_color=TEAL)
+    _text(img, (1158, 760), "25時、ナイトコードで。", 15, ACCENT)
+    _text(img, (1158, 780), "優しい音色の記憶 · Yoisaki Kanade", 13, MUTED)
+
+    # 底部细分隔线与脚标
+    d = ImageDraw.Draw(img, "RGBA")
+    d.line([(48, 836), (WIDTH - 48, 836)], fill=(78, 121, 167, 85), width=1)
+    _text(img, (48, 850), f"{prefix}  数据来自会馆 Bot API · 宵崎奏浅色统一 UI", 16, INK_SOFT, halo=True)
+    _text(img, (WIDTH - 48, 850), "dcstream.top  ·  Kanade Core", 16, ACCENT, anchor="ra", halo=True)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(output, "PNG", optimize=True)

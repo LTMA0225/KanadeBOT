@@ -85,7 +85,7 @@ async def _get(path: str, params: Optional[Dict[str, Any]] = None, key: str = ""
             await asyncio.sleep(min(wait, 3))
         _last_call = time.time()
         try:
-            async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as session:
                 async with session.get(url, headers=headers) as resp:
                     raw = await resp.text()
                     if resp.status == 200:

@@ -15,7 +15,7 @@ TEXT = "/小奏，你好，简单介绍一下你自己。"
 
 
 async def main() -> None:
-    async with aiohttp.ClientSession() as session:
+    async with aiohttp.ClientSession(trust_env=False) as session:
         async with session.ws_connect(WS_URL, timeout=30, heartbeat=20) as ws:
             event = {
                 "post_type": "message",

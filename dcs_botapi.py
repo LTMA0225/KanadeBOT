@@ -87,7 +87,7 @@ async def bot_action(
         url = route.origin + "/api/botAction"
         try:
             timeout_cfg = aiohttp.ClientTimeout(total=max(3, int(timeout)))
-            async with aiohttp.ClientSession(timeout=timeout_cfg) as session:
+            async with aiohttp.ClientSession(timeout=timeout_cfg, trust_env=False) as session:
                 async with api._request(
                     session,
                     "POST",

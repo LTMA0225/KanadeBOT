@@ -120,7 +120,7 @@ async def _probe_http(url: str, timeout_s: float = 2.0) -> dict:
     t0 = time.perf_counter()
     try:
         timeout = aiohttp.ClientTimeout(total=timeout_s)
-        async with aiohttp.ClientSession(timeout=timeout) as sess:
+        async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as sess:
             async with sess.get(url) as resp:
                 ms = int((time.perf_counter() - t0) * 1000)
                 body = None

@@ -66,7 +66,7 @@ async def call_force_leave(
         headers = {"User-Agent": api.USER_AGENT, "Cookie": auth}
         try:
             timeout_cfg = aiohttp.ClientTimeout(total=max(3, int(timeout)))
-            async with aiohttp.ClientSession(timeout=timeout_cfg) as session:
+            async with aiohttp.ClientSession(timeout=timeout_cfg, trust_env=False) as session:
                 async with api._request(
                     session,
                     "POST",
@@ -113,7 +113,7 @@ async def fetch_latest_charge_fen(
         headers = {"User-Agent": api.USER_AGENT, "Cookie": auth}
         try:
             timeout_cfg = aiohttp.ClientTimeout(total=max(3, int(timeout)))
-            async with aiohttp.ClientSession(timeout=timeout_cfg) as session:
+            async with aiohttp.ClientSession(timeout=timeout_cfg, trust_env=False) as session:
                 async with api._request(session, "GET", url, route.connect_ip, headers=headers) as resp:
                     if resp.status != 200:
                         continue

@@ -143,7 +143,7 @@ async def query_dx_players(cert_path: str = "", password: str = "", cache_dir: s
 
     try:
         connector = aiohttp.TCPConnector(ssl=ctx)
-        async with aiohttp.ClientSession(timeout=timeout_cfg, connector=connector) as session:
+        async with aiohttp.ClientSession(timeout=timeout_cfg, connector=connector, trust_env=False) as session:
             info = await _get_json(session, "GET", MAIDX_GET_INFO_URL, headers, None)
 
             if not isinstance(info, dict):

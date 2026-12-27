@@ -1,4 +1,4 @@
-# 音游窝 QQ 机器人（KanadeBOT）v4.0.0
+# 音游窝 QQ 机器人（KanadeBOT）v4.1.0
 
 > ⚠️ **使用声明**：本机器人仅供「音游窝」店内群内部使用。
 > 除下文「AWMC 开发者团队对本项目的支持」所列内容外，本项目未获得任何其他组织、公司或个人的授权、许可或背书，亦与其不存在任何关联。
@@ -16,11 +16,13 @@
 - 机器人框架：AstrBot 桌面版（≥ 4.13，当前生产环境 4.28.1），插件跑在同一个进程里；
 - QQ 协议端：NapCat（OneBot v11，反向 WebSocket，只连 `127.0.0.1`）；
 - 数据：站点统一 Bot API（`POST /api/botAction`，明钥鉴权、按 action 授权）；
-- 图片：**本机渲染**——Jinja2 生成 HTML，Playwright 驱动本机浏览器内核截图
-  （Windows 直接使用系统自带的 Edge），风格为**宵崎奏主题 + 萌感字体（站酷快乐体）**；
+- 图片：**本机渲染**——Jinja2 生成 HTML，Playwright 驱动本机浏览器内核（`1.5×` 高清 DPR）截图
+  （Windows 直接使用系统自带的 Edge），全端统一采用**宵崎奏「晨光音盒」浅色主题（`kanade-light`，官方卡面《優しい音色の記憶》底图 + 站酷快乐体）**；
+- 统一浅色 UI 体系（V4.1 新增）：覆盖 QQ 卡片（`/j`、`/b50`）、`KanadeCore` Pillow 在店卡片 / Web 控制台 / 登录页 / MCP App 交互面板 / 桌面端启动器，并提供一键接入脚本（`scripts/apply_astrbot_kanade_theme.ps1`）将同一浅色主题应用到 AstrBot WebUI 与 T2I 模板（`theme/`）；
+- 代理隔离与稳定性增强（V4.1 新增）：全部国内业务接口与本机探活显式隔离系统代理（`trust_env=False` / `ProxyHandler({})`），渲染资源支持 `mtime` 自动失效与断网日志节流；
 - 谱面与资料数据：落雪查分器（lxns）曲库（本地缓存 24 小时）+ v.wmc.pub 社区评分与浏览量排序 + 各 WIKI / 官网正文由本机抓取并解析；
 - 可选本地多模态能力（V4.0 新增）：低显存常驻 GPT-SoVITS 日语语音守护服务（`services/tts/` + `plugins/astrbot_plugin_kanade_jp_tts/`）与 18 组官方宵崎奏 Live2D 离线动图渲染管线（`services/live2d/` + `plugins/astrbot_plugin_kanade_live2d/`）；
-- 独立重构架构与 MCP 控制台（V4.0 新增）：`kanade_core/`（FastAPI 核心 + MV《还在收敛的解》碳黑蓝图/暖米纸白双配色控制台 + 统一 MCP Server & MCP App 前端源码）与 `mcp_plugin/kanade-core/`（Antigravity 插件模板）；
+- 独立重构架构与 MCP 控制台（V4.0 新增，V4.1 升级统一浅色主题）：`kanade_core/`（FastAPI 核心 + 宵崎奏「晨光音盒」浅色/25时夜色双配色控制台 + 统一 MCP Server & MCP App 前端源码）与 `mcp_plugin/kanade-core/`（Antigravity 插件模板）；
 - 可选接入 AWMC Bridge，直接使用发送者的 QQ 查分、同步成绩和开通 AWMC 档案；
 - 机台查询（`/dx玩家`）使用本机保存的 maidx 证书（`.p12`）直连，证书只在本地解密；
 - 电脑控制（shell / Python / OpenCode）同样是本机执行，只有授权操作员能触发。

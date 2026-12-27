@@ -1,0 +1,202 @@
+/* ==========================================================================
+   AstrBot Dashboard — 宵崎奏「晨光音盒」统一浅色主题（Kanade Gentle Tone Light）
+   Backdrop: Project SEKAI Official Card《優しい音色の記憶》(res017_no032)
+   Unified with KanadeBOT QQ Cards (/j, /b50), KanadeCore Web, and MCP App
+   ========================================================================== */
+
+:root {
+  --kanade-in-oklab: ;
+  --kanade-bg-img: url("/assets/kanade-bg.jpg");
+  --kanade-ink: #1b2836;
+  --kanade-ink-soft: #36495c;
+  --kanade-muted: #52687d;
+  --kanade-accent: #4e79a7;
+  --kanade-teal: #2e8b99;
+  --kanade-rose: #c86d8e;
+  --kanade-glass: rgba(255, 255, 255, 0.80);
+  --kanade-glass-hi: rgba(255, 255, 255, 0.90);
+  --kanade-glass-solid: rgba(255, 255, 255, 0.96);
+  --kanade-border: rgba(84, 126, 158, 0.24);
+  --kanade-border-strong: rgba(78, 121, 167, 0.42);
+  --kanade-shadow: 0 10px 28px rgba(30, 56, 78, 0.10), 0 2px 6px rgba(30, 56, 78, 0.05);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root { --kanade-in-oklab: in oklab; }
+}
+
+/* ---------- Light Mode (Default: Kanade Gentle Tone Light) ---------- */
+.v-application.v-theme--PurpleTheme {
+  --v-theme-primary: 78, 121, 167 !important;
+  --v-theme-primary-darken-1: 58, 99, 144 !important;
+  --v-theme-secondary: 46, 139, 153 !important;
+  --v-theme-secondary-darken-1: 36, 118, 130 !important;
+  --v-theme-accent: 200, 109, 142 !important;
+  --v-theme-lightprimary: 235, 243, 250 !important;
+  --v-theme-lightsecondary: 230, 245, 247 !important;
+  --v-theme-primaryText: 27, 40, 54 !important;
+  --v-theme-secondaryText: 54, 73, 92 !important;
+  --v-theme-border: 168, 194, 214 !important;
+  --v-theme-borderLight: 196, 214, 228 !important;
+  --v-theme-background: 243, 247, 250 !important;
+  --v-theme-containerBg: 243, 247, 250 !important;
+  --astrbot-code-color: #1b2836;
+  color: var(--kanade-ink) !important;
+  background-color: #f3f7fa !important;
+  background-image:
+    linear-gradient(155deg var(--kanade-in-oklab), rgba(247, 251, 253, 0.44) 0%, rgba(238, 247, 251, 0.24) 50%, rgba(246, 250, 253, 0.50) 100%),
+    var(--kanade-bg-img) !important;
+  background-size: cover !important;
+  background-position: 62% 24% !important;
+  background-attachment: fixed !important;
+}
+
+.v-application.v-theme--PurpleTheme .v-main,
+.v-application.v-theme--PurpleTheme .page-wrapper,
+.v-application.v-theme--PurpleTheme .login-page-container,
+.v-application.v-theme--PurpleTheme .v-container {
+  background: transparent !important;
+}
+
+/* Frosted Pearl Navigation Drawer & App Bar */
+.v-application.v-theme--PurpleTheme .v-navigation-drawer {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+  border-right: 1px solid var(--kanade-border) !important;
+  box-shadow: 4px 0 24px rgba(30, 56, 78, 0.06) !important;
+}
+
+.v-application.v-theme--PurpleTheme .v-app-bar.v-toolbar {
+  background: rgba(255, 255, 255, 0.80) !important;
+  backdrop-filter: blur(16px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+  border-bottom: 1px solid var(--kanade-border) !important;
+  box-shadow: 0 4px 18px rgba(30, 56, 78, 0.06) !important;
+}
+
+/* Frosted Pearl Cards, Panels & Tables (preserve colored/tonal/flat semantic cards) */
+.v-application.v-theme--PurpleTheme .v-card:not([class*="bg-"]):not(.v-card--variant-tonal):not(.v-card--variant-flat),
+.v-application.v-theme--PurpleTheme .v-card.bg-surface,
+.v-application.v-theme--PurpleTheme .v-card.bg-background,
+.v-application.v-theme--PurpleTheme .v-card.bg-containerBg,
+.v-application.v-theme--PurpleTheme .v-expansion-panel,
+.v-application.v-theme--PurpleTheme .v-table {
+  background: var(--kanade-glass) !important;
+  backdrop-filter: blur(14px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(130%) !important;
+  border: 1px solid var(--kanade-border) !important;
+  box-shadow: var(--kanade-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+.v-application.v-theme--PurpleTheme .v-card-title,
+.v-application.v-theme--PurpleTheme .v-list-item-title,
+.v-application.v-theme--PurpleTheme h1,
+.v-application.v-theme--PurpleTheme h2,
+.v-application.v-theme--PurpleTheme h3 {
+  color: var(--kanade-ink);
+}
+
+/* Login Card Extra Polish */
+.v-application.v-theme--PurpleTheme .login-page-container > .v-card,
+.v-application.v-theme--PurpleTheme .login-page-container .v-card {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid var(--kanade-border-strong) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 54px rgba(30, 56, 78, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+/* Active Sidebar Item Highlight */
+.v-application.v-theme--PurpleTheme .v-navigation-drawer .v-list-item--active {
+  background: linear-gradient(135deg var(--kanade-in-oklab), rgba(78, 121, 167, 0.16), rgba(46, 139, 153, 0.14)) !important;
+  color: #2f5780 !important;
+  border-radius: 10px !important;
+}
+
+/* Primary Buttons in Kanade Periwinkle -> Teal Gradient */
+.v-application.v-theme--PurpleTheme .v-btn.bg-primary,
+.v-application.v-theme--PurpleTheme .v-btn--variant-elevated.text-primary,
+.v-application.v-theme--PurpleTheme .v-btn--variant-flat.bg-primary {
+  background: linear-gradient(135deg var(--kanade-in-oklab), var(--kanade-accent), var(--kanade-teal)) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(78, 121, 167, 0.28) !important;
+}
+
+/* Crisp Inputs */
+.v-application.v-theme--PurpleTheme .v-field--variant-outlined,
+.v-application.v-theme--PurpleTheme .v-field--variant-solo,
+.v-application.v-theme--PurpleTheme .v-field--variant-filled {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Dialogs, Menus & Popovers stay high-opacity crisp pearl */
+.v-theme--PurpleTheme .v-overlay__content > .v-card,
+.v-theme--PurpleTheme .v-overlay__content > .v-list,
+.v-theme--PurpleTheme .v-overlay__content > .v-sheet,
+.v-overlay-container .v-theme--PurpleTheme.v-card,
+.v-overlay-container .v-theme--PurpleTheme.v-list,
+.v-overlay-container .v-theme--PurpleTheme.v-sheet {
+  background: var(--kanade-glass-solid) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  border: 1px solid var(--kanade-border-strong) !important;
+  box-shadow: 0 22px 60px rgba(24, 44, 66, 0.22) !important;
+}
+
+/* ---------- Dark Mode Companion (Nightcord 25时 Twilight) ---------- */
+.v-application.v-theme--PurpleThemeDark {
+  --v-theme-primary: 125, 168, 214 !important;
+  --v-theme-secondary: 91, 194, 207 !important;
+  --v-theme-accent: 235, 147, 182 !important;
+  background-color: #111622 !important;
+  background-image:
+    linear-gradient(155deg var(--kanade-in-oklab), rgba(14, 19, 32, 0.84) 0%, rgba(18, 25, 42, 0.76) 50%, rgba(13, 17, 29, 0.90) 100%),
+    var(--kanade-bg-img) !important;
+  background-size: cover !important;
+  background-position: 62% 24% !important;
+  background-attachment: fixed !important;
+}
+
+.v-application.v-theme--PurpleThemeDark .v-main,
+.v-application.v-theme--PurpleThemeDark .page-wrapper,
+.v-application.v-theme--PurpleThemeDark .login-page-container {
+  background: transparent !important;
+}
+
+.v-application.v-theme--PurpleThemeDark .v-navigation-drawer,
+.v-application.v-theme--PurpleThemeDark .v-app-bar.v-toolbar,
+.v-application.v-theme--PurpleThemeDark .v-card:not([class*="bg-"]):not(.v-card--variant-tonal) {
+  background: rgba(22, 30, 46, 0.80) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(140, 178, 214, 0.22) !important;
+}
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(78, 121, 167, 0.34);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(78, 121, 167, 0.62);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---------- Accessibility: Forced Colors Mode ---------- */
+@media (forced-colors: active) {
+  .v-application,
+  .v-card,
+  .v-navigation-drawer,
+  .v-app-bar {
+    background-image: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}

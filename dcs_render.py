@@ -14,10 +14,11 @@ from urllib.parse import unquote
 from astrbot.api import logger
 
 THEME_TEMPLATES = {
+    "kanade-light": "whosin.html",
     "cyberpunk-bw": "whosin.html",
 }
 
-DEFAULT_THEME = "cyberpunk-bw"
+DEFAULT_THEME = "kanade-light"
 
 LOCAL_ASSET_ORIGIN = "https://dcs-local.invalid"
 LOCAL_ASSET_BASE = LOCAL_ASSET_ORIGIN + "/assets"
@@ -75,25 +76,28 @@ class LocalAssets:
 
     def __init__(self, assets_dir: Path):
         self.assets_dir = assets_dir.resolve()
-        self._cache: Dict[str, Optional[Tuple[bytes, str]]] = {}
+        self._cache: Dict[str, Tuple[float, Optional[Tuple[bytes, str]]]] = {}
 
     def lookup(self, url: str) -> Optional[Tuple[bytes, str]]:
         prefix = LOCAL_ASSET_BASE + "/"
         if not url.startswith(prefix):
             return None
         rel = unquote(url[len(prefix):].split("?", 1)[0].split("#", 1)[0])
-        if rel in self._cache:
-            return self._cache[rel]
-        item: Optional[Tuple[bytes, str]] = None
         try:
             path = (self.assets_dir / rel).resolve()
             content_type = ASSET_CONTENT_TYPES.get(path.suffix.lower())
             if content_type and self.assets_dir in path.parents and path.is_file():
-                item = (path.read_bytes(), content_type)
+                mtime = path.stat().st_mtime
+                cached = self._cache.get(rel)
+                if cached is not None and cached[0] == mtime:
+                    return cached[1]
+                item: Optional[Tuple[bytes, str]] = (path.read_bytes(), content_type)
+                self._cache[rel] = (mtime, item)
+                return item
         except OSError:
-            item = None
-        self._cache[rel] = item
-        return item
+            pass
+        self._cache.pop(rel, None)
+        return None
 
     def exists(self, rel: str) -> bool:
         return self.lookup(f"{LOCAL_ASSET_BASE}/{rel}") is not None
@@ -218,7 +222,7 @@ class _BrowserWorker:
 
         self._context = await self._browser.new_context(
             viewport=VIEWPORT,
-            device_scale_factor=1,
+            device_scale_factor=1.5,
             java_script_enabled=False,
             accept_downloads=False,
             service_workers="block",
@@ -381,6 +385,15 @@ class WhosinRenderer:
         material = f"{raw}|{theme}|{template_name}|{salt}|{minute}"
         return hashlib.md5(material.encode("utf-8")).hexdigest()
 
+    def _asset_stamp(self, template_name: str) -> str:
+        stamps = []
+        for p in (self.template_dir / template_name, self.assets.assets_dir / "bg.jpg"):
+            try:
+                stamps.append(str(int(p.stat().st_mtime)))
+            except OSError:
+                stamps.append("0")
+        return ":".join(stamps)
+
     async def render(
         self,
         payload: Dict[str, Any],
@@ -393,8 +406,10 @@ class WhosinRenderer:
         cache_salt: str = "",
         prefix: str = "whosin",
     ) -> Optional[str]:
+        resolved_tpl = template_name or THEME_TEMPLATES.get(theme, THEME_TEMPLATES[DEFAULT_THEME])
+        full_salt = f"{cache_salt}|{self._asset_stamp(resolved_tpl)}"
         cache_key = self.build_cache_key(
-            payload, theme, template_name=template_name, salt=cache_salt
+            payload, theme, template_name=resolved_tpl, salt=full_salt
         )
         cached = await self.cache.get(cache_key, ttl)
         if cached:

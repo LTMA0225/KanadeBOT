@@ -62,12 +62,13 @@
     "default": 30
   },
   "image_theme": {
-    "description": "图片模板主题（当前模板 id 沿用历史名，实际样式为宵崎奏主题 + 站酷快乐体）",
+    "description": "图片模板主题（宵崎奏「晨光音盒」统一浅色主题 + 站酷快乐体；cyberpunk-bw 保留作旧名兼容）",
     "type": "string",
     "options": [
+      "kanade-light",
       "cyberpunk-bw"
     ],
-    "default": "cyberpunk-bw"
+    "default": "kanade-light"
   },
   "render_browser": {
     "description": "本地渲染使用的浏览器内核",

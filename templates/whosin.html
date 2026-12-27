@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <style>
-  /* 素材与字体全部来自插件 assets/ 目录（由本地渲染器经虚拟地址提供，不访问外网）。
+  /* 统一 UI 主题：宵崎奏 · 晨光音盒浅色（Kanade Gentle Tone Light）
+     素材与字体全部来自插件 assets/ 目录（由本地渲染器经虚拟地址提供，不访问外网）。
      本模板由 Jinja2 以 autoescape=True 渲染；用户数据另加 |e，换渲染引擎也不会被注入。 */
   @font-face {
     font-family: "ZCOOL KuaiLe";
@@ -11,26 +12,47 @@
     font-display: block;
   }
 
+  :root {
+    --in-oklab: ;
+    --ink: #1b2836;
+    --ink-soft: #36495c;
+    --ink-muted: #586e82;
+    --accent: #4e79a7;
+    --teal: #2e8b99;
+    --rose: #c86d8e;
+    --amber: #b37320;
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-hi: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(84, 126, 158, 0.28);
+    --glass-rim: rgba(255, 255, 255, 0.92);
+    --shadow-lg: 0 12px 32px rgba(30, 56, 78, 0.12), 0 2px 8px rgba(30, 56, 78, 0.06);
+    --shadow-sm: 0 6px 18px rgba(30, 56, 78, 0.09), 0 1px 4px rgba(30, 56, 78, 0.05);
+  }
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root { --in-oklab: in oklab; }
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 100%; }
   body {
-    font-family: "ZCOOL KuaiLe", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
-    color: #eef2ff;
+    font-family: "ZCOOL KuaiLe", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
   }
 
   .frame {
     position: relative;
     width: 100%;
-    min-height: 100vh;
-    padding: 26px 34px 12px;
+    min-height: 633px;
+    padding: 26px 32px 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 15px;
     background-image:
-      linear-gradient(160deg, rgba(10, 14, 34, 0.18), rgba(7, 9, 26, 0.48) 82%),
+      linear-gradient(155deg var(--in-oklab), rgba(248, 251, 253, 0.62) 0%, rgba(242, 248, 251, 0.34) 48%, rgba(247, 250, 252, 0.70) 100%),
       url("{{ asset_base }}/bg.jpg");
     background-size: cover;
-    background-position: center 28%;
+    background-position: 62% 24%;
     overflow: hidden;
   }
 
@@ -40,63 +62,144 @@
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(120% 90% at 50% 8%, rgba(130, 160, 255, 0.12), transparent 55%),
-      radial-gradient(150% 120% at 50% 118%, rgba(4, 6, 20, 0.50), transparent 66%);
+      radial-gradient(95% 75% at 14% 8%, rgba(255, 255, 255, 0.56), transparent 62%),
+      radial-gradient(85% 65% at 88% 96%, rgba(214, 236, 240, 0.50), transparent 64%);
   }
 
-  .deco { position: absolute; pointer-events: none; color: rgba(200, 215, 255, 0.30); text-shadow: 0 0 14px rgba(150, 180, 255, 0.40); }
-  .deco.d1 { top: 14px; right: 240px; font-size: 30px; }
-  .deco.d2 { top: 88px; right: 58px; font-size: 22px; transform: rotate(12deg); }
-  .deco.d3 { bottom: 92px; left: 24px; font-size: 26px; }
-  .deco.d4 { bottom: 26px; right: 37%; font-size: 20px; }
+  .deco {
+    position: absolute;
+    pointer-events: none;
+    color: rgba(78, 121, 167, 0.24);
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
+  }
+  .deco.d1 { top: 14px; right: 248px; font-size: 30px; }
+  .deco.d2 { top: 96px; right: 54px; font-size: 20px; transform: rotate(12deg); color: rgba(200, 109, 142, 0.28); }
+  .deco.d3 { bottom: 72px; left: 20px; font-size: 26px; }
+  .deco.d4 { bottom: 26px; right: 36%; font-size: 18px; color: rgba(46, 139, 153, 0.28); }
 
-  header { position: relative; display: flex; align-items: center; gap: 18px; }
+  header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+    border-radius: 22px;
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-rim);
+  }
 
   .logo-card {
-    background: rgba(12, 18, 42, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 18px;
-    padding: 8px 16px;
-    box-shadow: 0 6px 22px rgba(0, 0, 30, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    background: var(--glass-hi);
+    border: 1px solid rgba(78, 121, 167, 0.22);
+    border-radius: 16px;
+    padding: 7px 14px;
+    box-shadow: 0 4px 12px rgba(34, 62, 86, 0.08), inset 0 1px 0 #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .logo-card img { height: 50px; display: block; }
+  .logo-card img {
+    height: 46px;
+    display: block;
+    filter: drop-shadow(0 2px 5px rgba(32, 54, 82, 0.22));
+  }
 
   .title { flex: 1; min-width: 0; }
   .title h1 {
-    font-size: 40px;
-    letter-spacing: 0.12em;
-    color: #ffffff;
-    text-shadow: 0 2px 10px rgba(20, 30, 80, 0.85), 0 0 26px rgba(150, 180, 255, 0.45);
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: 0.10em;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   .title p {
-    margin-top: 2px;
-    font-size: 13px;
-    letter-spacing: 0.28em;
-    color: rgba(215, 225, 255, 0.78);
-    text-shadow: 0 1px 6px rgba(10, 16, 40, 0.75);
+    margin-top: 3px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--accent);
   }
 
   .clockbox {
     text-align: right;
     padding: 8px 18px;
-    border-radius: 18px;
-    background: rgba(12, 18, 42, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.32);
-    box-shadow: 0 6px 22px rgba(0, 0, 30, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    border-radius: 16px;
+    background: var(--glass-hi);
+    border: 1px solid rgba(78, 121, 167, 0.24);
+    box-shadow: inset 0 1px 0 #ffffff;
   }
-  .clockbox .clock { font-size: 28px; letter-spacing: 0.05em; color: #ffffff; text-shadow: 0 0 14px rgba(160, 190, 255, 0.55); }
-  .clockbox .weekday { margin-top: 1px; font-size: 13px; letter-spacing: 0.30em; color: rgba(215, 225, 255, 0.75); }
+  .clockbox .clock {
+    font-size: 27px;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .clockbox .weekday {
+    margin-top: 2px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: var(--teal);
+  }
+
+  .booking {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(185, 122, 43, 0.36);
+    border-left: 4px solid var(--amber);
+    background: rgba(255, 250, 240, 0.86);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 #ffffff;
+  }
+  .booking .bhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+  }
+  .booking .brow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .booking .bmachine { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .booking .btag {
+    flex: none;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: #ffffff;
+    background: var(--amber);
+  }
+  .booking .brow.later { font-size: 15.5px; color: var(--ink-soft); }
+  .booking .btag.later { background: rgba(78, 121, 167, 0.16); color: var(--accent); border: 1px solid rgba(78, 121, 167, 0.32); }
 
   .block {
     position: relative;
     padding: 16px 18px 18px;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    background: rgba(12, 18, 42, 0.34);
-    box-shadow: 0 10px 34px rgba(0, 0, 35, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    border-radius: 22px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(135%);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-rim);
     display: flex;
     flex-direction: column;
   }
@@ -105,96 +208,100 @@
 
   .block-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
   .tag {
-    font-size: 13px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
     padding: 4px 14px;
     border-radius: 999px;
     color: #ffffff;
-    background: linear-gradient(135deg, rgba(140, 170, 255, 0.55), rgba(190, 160, 255, 0.45));
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 3px 12px rgba(90, 120, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.40);
-    letter-spacing: 0.12em;
+    background: linear-gradient(135deg var(--in-oklab), var(--accent), var(--teal));
+    box-shadow: 0 4px 12px rgba(46, 139, 153, 0.24);
+    letter-spacing: 0.10em;
     white-space: nowrap;
   }
-  .block-title { font-size: 23px; letter-spacing: 0.10em; text-shadow: 0 2px 8px rgba(15, 22, 60, 0.80); }
+  .block.staff .tag {
+    background: linear-gradient(135deg var(--in-oklab), var(--rose), var(--accent));
+    box-shadow: 0 4px 12px rgba(200, 109, 142, 0.24);
+  }
+  .block-title {
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--ink-muted);
+  }
   .count {
     margin-left: auto;
-    font-size: 22px;
-    color: #ffffff;
+    font-size: 21px;
+    color: var(--accent);
     padding: 2px 16px;
     border-radius: 999px;
-    background: rgba(12, 18, 42, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
-    text-shadow: 0 0 12px rgba(160, 190, 255, 0.60);
+    background: var(--glass-hi);
+    border: 1px solid rgba(78, 121, 167, 0.28);
+    box-shadow: inset 0 1px 0 #ffffff;
+    font-variant-numeric: tabular-nums;
   }
 
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; align-content: start; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-content: start; }
 
   .pcard {
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    background: rgba(16, 24, 54, 0.30);
-    box-shadow: 0 6px 20px rgba(0, 0, 35, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    padding: 10px 14px 11px;
+    border-radius: 16px;
+    border: 1px solid rgba(84, 126, 158, 0.24);
+    border-left: 3.5px solid var(--accent);
+    background: var(--glass-hi);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 #ffffff;
+    padding: 11px 14px 12px;
     min-width: 0;
   }
-  .pname { font-size: 21px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(15, 22, 60, 0.80); }
-  .pmeta { margin-top: 4px; font-size: 13px; color: rgba(220, 230, 255, 0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(10, 16, 40, 0.75); }
-  .pmeta .k { color: rgba(190, 205, 245, 0.65); }
-  .pdur { margin-top: 2px; font-size: 14px; color: rgba(240, 245, 255, 0.95); text-shadow: 0 1px 6px rgba(10, 16, 40, 0.75); }
-
-  .booking {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    padding: 11px 16px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 208, 150, 0.55);
-    background: rgba(58, 34, 12, 0.34);
-    box-shadow: 0 6px 20px rgba(0, 0, 20, 0.32), inset 0 1px 0 rgba(255, 235, 200, 0.32);
+  .block.staff .pcard { border-left-color: var(--rose); }
+  .pname {
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .booking .bhead {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    letter-spacing: 0.16em;
-    color: rgba(255, 226, 185, 0.95);
-    text-shadow: 0 1px 6px rgba(20, 10, 0, 0.70);
+  .pmeta {
+    margin-top: 5px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .booking .brow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 19px;
-    color: #fff;
-    text-shadow: 0 2px 8px rgba(20, 12, 0, 0.80);
-  }
-  .booking .bmachine { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .booking .btag {
-    flex: none;
+  .pmeta .k { color: var(--teal); font-weight: 600; margin-right: 4px; }
+  .pdur {
+    margin-top: 3px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
     font-size: 13px;
-    letter-spacing: 0.10em;
-    padding: 1px 9px;
-    border-radius: 999px;
-    color: rgba(70, 35, 0, 0.95);
-    background: rgba(255, 214, 155, 0.92);
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
   }
-  .booking .brow.later { font-size: 16px; color: rgba(240, 235, 255, 0.92); }
-  .booking .btag.later { background: rgba(226, 225, 250, 0.70); color: rgba(40, 34, 70, 0.92); }
+  .block.staff .pdur { color: var(--rose); }
 
   footer {
+    position: relative;
     margin-top: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 14px;
-    letter-spacing: 0.14em;
-    color: rgba(215, 225, 255, 0.80);
-    text-shadow: 0 1px 6px rgba(8, 12, 36, 0.85);
-    padding: 0 4px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 #ffffff;
   }
-  footer .heart { color: rgba(255, 190, 220, 0.95); }
+  footer .heart { color: var(--rose); }
 </style>
 </head>
 <body>
@@ -208,7 +315,7 @@
       {% if logo_available %}<div class="logo-card"><img src="{{ asset_base }}/logo.svg" alt="直流会馆"></div>{% endif %}
       <div class="title">
         <h1>直流会馆</h1>
-        <p>宵崎奏bot · 在店一览</p>
+        <p>宵崎奏 BOT · 晨光在店一览</p>
       </div>
       <div class="clockbox">
         <div class="clock">{{ time_text }}</div>
@@ -236,11 +343,11 @@
       </div>
       <div class="cards">
         {% for p in players %}
-        <div class="pcard">
+        <article class="pcard">
           <div class="pname">{{ p.name|e }}</div>
           <div class="pmeta"><span class="k">入店</span> {% if p.entered %}{{ p.entered|e }}{% else %}—{% endif %}</div>
           <div class="pdur">{% if p.minutes is not none %}已玩 {{ p.minutes }} 分钟{% else %}时长统计中{% endif %}</div>
-        </div>
+        </article>
         {% endfor %}
       </div>
     </section>
@@ -254,10 +361,10 @@
       </div>
       <div class="cards">
         {% for p in staff_line %}
-        <div class="pcard">
+        <article class="pcard">
           <div class="pname">{{ p.name|e }}</div>
           <div class="pdur">在店中 ♪</div>
-        </div>
+        </article>
         {% endfor %}
       </div>
     </section>

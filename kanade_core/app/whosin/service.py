@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import math
 import time
 from pathlib import Path
@@ -8,6 +9,8 @@ from ..config import DATA_DIR
 from .botapi import BotApiClient, WhosinError, public_error
 from .render import render_present_card
 from .venue import VenueClient
+
+logger = logging.getLogger("kanade.whosin")
 
 SECRET_KEYS = ("bot_api_key", "cookie", "login_password")
 
@@ -67,7 +70,8 @@ class WhosinService:
         try:
             path = DATA_DIR / "whosin" / f"present_{int(time.time())}.png"
             return render_present_card(users, path, str(self.config.get("presence_prefix") or "【Kanade】"))
-        except Exception:
+        except Exception as exc:
+            logger.warning("render_present_card failed: %r", exc)
             return None
 
     async def bind(self, code: str, qqid: str) -> str:
